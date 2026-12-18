@@ -301,12 +301,12 @@
   function saveSettings() {
     const settings = {
       splitMode: state.splitMode,
-      splitValue: Number(el.splitValue.value) || 4,
-      namingStyle: el.namingStyle.value,
-      customNames: el.customNamesInput.value,
-      optLeader: el.optLeader.checked,
-      optDedupe: el.optDedupe.checked,
-      optBalanceGender: el.optBalanceGender.checked,
+      splitValue: el.splitValue ? (Number(el.splitValue.value) || 4) : 4,
+      namingStyle: el.namingStyle ? el.namingStyle.value : 'number',
+      customNames: el.customNamesInput ? el.customNamesInput.value : '',
+      optLeader: el.optLeader ? el.optLeader.checked : true,
+      optDedupe: el.optDedupe ? el.optDedupe.checked : false,
+      optBalanceGender: el.optBalanceGender ? el.optBalanceGender.checked : false,
     };
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
   }
@@ -333,12 +333,12 @@
         if (s.splitMode === 'by-groups' || s.splitMode === 'by-size') {
           setSplitMode(s.splitMode, false);
         }
-        if (s.splitValue) el.splitValue.value = s.splitValue;
-        if (s.namingStyle) el.namingStyle.value = s.namingStyle;
-        if (typeof s.customNames === 'string') el.customNamesInput.value = s.customNames;
-        if (typeof s.optLeader === 'boolean') el.optLeader.checked = s.optLeader;
-        if (typeof s.optDedupe === 'boolean') el.optDedupe.checked = s.optDedupe;
-        if (typeof s.optBalanceGender === 'boolean') el.optBalanceGender.checked = s.optBalanceGender;
+        if (s.splitValue && el.splitValue) el.splitValue.value = s.splitValue;
+        if (s.namingStyle && el.namingStyle) el.namingStyle.value = s.namingStyle;
+        if (typeof s.customNames === 'string' && el.customNamesInput) el.customNamesInput.value = s.customNames;
+        if (typeof s.optLeader === 'boolean' && el.optLeader) el.optLeader.checked = s.optLeader;
+        if (typeof s.optDedupe === 'boolean' && el.optDedupe) el.optDedupe.checked = s.optDedupe;
+        if (el.optBalanceGender && typeof s.optBalanceGender === 'boolean') el.optBalanceGender.checked = s.optBalanceGender;
       }
     } catch {
       // Ignore corrupt settings
@@ -374,6 +374,7 @@
 
   // --- UI Sync ---
   function toggleCustomNamesField() {
+    if (!el.namingStyle || !el.customNamesWrap) return;
     const isCustom = el.namingStyle.value === 'custom';
     el.customNamesWrap.classList.toggle('hidden', !isCustom);
   }
@@ -386,10 +387,12 @@
       btn.setAttribute('aria-selected', String(active));
     });
 
-    if (mode === 'by-groups') {
-      el.splitValueLabel.textContent = 'Ingin dibagi menjadi berapa kelompok?';
-    } else {
-      el.splitValueLabel.textContent = 'Target jumlah anggota per kelompok?';
+    if (el.splitValueLabel) {
+      if (mode === 'by-groups') {
+        el.splitValueLabel.textContent = 'Ingin dibagi menjadi berapa kelompok?';
+      } else {
+        el.splitValueLabel.textContent = 'Target jumlah anggota per kelompok?';
+      }
     }
 
     updateSplitPreview();
@@ -398,7 +401,7 @@
 
   function getParticipantEntries() {
     const rawList = parseNames(el.namesInput.value);
-    const filtered = el.optDedupe.checked ? deduplicateNames(rawList) : rawList;
+    const filtered = (el.optDedupe && el.optDedupe.checked) ? deduplicateNames(rawList) : rawList;
     return filtered
       .map((raw) => {
         const parsed = parseNameEntry(raw);
@@ -423,7 +426,8 @@
   };
 
   function renderGenderTagger(entries) {
-    const enabled = state.appMode === 'groups' && el.optBalanceGender.checked && entries.length > 0;
+    if (!el.genderTaggerWrap || !el.genderSummary || !el.genderTaggerList) return;
+    const enabled = state.appMode === 'groups' && el.optBalanceGender && el.optBalanceGender.checked && entries.length > 0;
     el.genderTaggerWrap.classList.toggle('hidden', !enabled);
     if (!enabled) return;
 
@@ -497,6 +501,7 @@
   }
 
   function updateSplitPreview() {
+    if (!el.splitValue || !el.splitPreview) return;
     const total = getActiveParticipants().length;
     const val = Math.max(1, parseInt(el.splitValue.value, 10) || 1);
 
@@ -580,7 +585,7 @@
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const distributed = distributeParticipants(participants, groupCount, el.optBalanceGender.checked);
+    const distributed = distributeParticipants(participants, groupCount, el.optBalanceGender ? el.optBalanceGender.checked : false);
 
     const groups = Array.from({ length: groupCount }, (_, i) => ({
       id: `grp-${Date.now()}-${i}`,
@@ -951,11 +956,11 @@
     });
 
     const isSpin = mode === 'spin';
-    el.groupConfigCard.classList.toggle('hidden', isSpin);
-    el.groupResultsPanel.classList.toggle('hidden', isSpin);
-    el.spinConfigCard.classList.toggle('hidden', !isSpin);
-    el.spinPanel.classList.toggle('hidden', !isSpin);
-    el.namesInput.placeholder = isSpin ? NAMES_PLACEHOLDERS.spin : NAMES_PLACEHOLDERS.groups;
+    if (el.groupConfigCard) el.groupConfigCard.classList.toggle('hidden', isSpin);
+    if (el.groupResultsPanel) el.groupResultsPanel.classList.toggle('hidden', isSpin);
+    if (el.spinConfigCard) el.spinConfigCard.classList.toggle('hidden', !isSpin);
+    if (el.spinPanel) el.spinPanel.classList.toggle('hidden', !isSpin);
+    if (el.namesInput) el.namesInput.placeholder = isSpin ? NAMES_PLACEHOLDERS.spin : NAMES_PLACEHOLDERS.groups;
     renderGenderTagger(getParticipantEntries());
 
     if (isSpin) {
@@ -1382,15 +1387,21 @@
   // --- Event Bindings ---
   function bindEvents() {
     el.namesInput.addEventListener('input', updateParticipantStats);
-    el.optDedupe.addEventListener('change', () => {
-      updateParticipantStats();
-      saveSettings();
-    });
-    el.optBalanceGender.addEventListener('change', () => {
-      renderGenderTagger(getParticipantEntries());
-      saveSettings();
-    });
-    el.optLeader.addEventListener('change', saveSettings);
+    if (el.optDedupe) {
+      el.optDedupe.addEventListener('change', () => {
+        updateParticipantStats();
+        saveSettings();
+      });
+    }
+    if (el.optBalanceGender) {
+      el.optBalanceGender.addEventListener('change', () => {
+        renderGenderTagger(getParticipantEntries());
+        saveSettings();
+      });
+    }
+    if (el.optLeader) {
+      el.optLeader.addEventListener('change', saveSettings);
+    }
 
     el.btnSample.addEventListener('click', () => {
       Object.entries(SAMPLE_GENDERS).forEach(([k, v]) => {
@@ -1405,17 +1416,19 @@
         : '12 nama contoh (6 L, 6 P) dimasukkan.');
     });
 
-    el.btnEmptySample.addEventListener('click', () => {
-      Object.entries(SAMPLE_GENDERS).forEach(([k, v]) => {
-        if (!state.genderMap[k]) state.genderMap[k] = v;
+    if (el.btnEmptySample) {
+      el.btnEmptySample.addEventListener('click', () => {
+        Object.entries(SAMPLE_GENDERS).forEach(([k, v]) => {
+          if (!state.genderMap[k]) state.genderMap[k] = v;
+        });
+        saveGenderMap();
+        el.namesInput.value = SAMPLE_NAMES.join('\n');
+        updateParticipantStats();
+        if (el.splitValue) el.splitValue.value = '4';
+        setSplitMode('by-groups');
+        generateGroups();
       });
-      saveGenderMap();
-      el.namesInput.value = SAMPLE_NAMES.join('\n');
-      updateParticipantStats();
-      el.splitValue.value = '4';
-      setSplitMode('by-groups');
-      generateGroups();
-    });
+    }
 
     el.btnClear.addEventListener('click', () => {
       el.namesInput.value = '';
@@ -1455,37 +1468,47 @@
       btn.addEventListener('click', () => setSplitMode(btn.dataset.mode));
     });
 
-    el.btnDec.addEventListener('click', () => {
-      const current = parseInt(el.splitValue.value, 10) || 1;
-      el.splitValue.value = String(Math.max(1, current - 1));
-      updateSplitPreview();
-      saveSettings();
-    });
+    if (el.btnDec && el.splitValue) {
+      el.btnDec.addEventListener('click', () => {
+        const current = parseInt(el.splitValue.value, 10) || 1;
+        el.splitValue.value = String(Math.max(1, current - 1));
+        updateSplitPreview();
+        saveSettings();
+      });
+    }
 
-    el.btnInc.addEventListener('click', () => {
-      const current = parseInt(el.splitValue.value, 10) || 1;
-      el.splitValue.value = String(Math.min(100, current + 1));
-      updateSplitPreview();
-      saveSettings();
-    });
+    if (el.btnInc && el.splitValue) {
+      el.btnInc.addEventListener('click', () => {
+        const current = parseInt(el.splitValue.value, 10) || 1;
+        el.splitValue.value = String(Math.min(100, current + 1));
+        updateSplitPreview();
+        saveSettings();
+      });
+    }
 
-    el.splitValue.addEventListener('input', () => {
-      updateSplitPreview();
-      saveSettings();
-    });
+    if (el.splitValue) {
+      el.splitValue.addEventListener('input', () => {
+        updateSplitPreview();
+        saveSettings();
+      });
+    }
 
-    el.namingStyle.addEventListener('change', () => {
-      toggleCustomNamesField();
-      saveSettings();
-    });
+    if (el.namingStyle) {
+      el.namingStyle.addEventListener('change', () => {
+        toggleCustomNamesField();
+        saveSettings();
+      });
+    }
 
-    el.customNamesInput.addEventListener('input', saveSettings);
+    if (el.customNamesInput) {
+      el.customNamesInput.addEventListener('input', saveSettings);
+    }
 
-    el.btnGenerate.addEventListener('click', generateGroups);
-    el.btnReshuffle.addEventListener('click', generateGroups);
-    el.btnCopy.addEventListener('click', copyResultsText);
-    el.btnCsv.addEventListener('click', downloadCsv);
-    el.btnPrint.addEventListener('click', () => window.print());
+    if (el.btnGenerate) el.btnGenerate.addEventListener('click', generateGroups);
+    if (el.btnReshuffle) el.btnReshuffle.addEventListener('click', generateGroups);
+    if (el.btnCopy) el.btnCopy.addEventListener('click', copyResultsText);
+    if (el.btnCsv) el.btnCsv.addEventListener('click', downloadCsv);
+    if (el.btnPrint) el.btnPrint.addEventListener('click', () => window.print());
 
     el.btnTheme.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
@@ -1581,7 +1604,305 @@
     el.btnSpinCopy.addEventListener('click', copySpinResults);
   }
 
+  // =========================================================
+  // App Usage Reviews (Display at bottom + Send to Developer)
+  // =========================================================
+  const REVIEWS_STORAGE_KEY = 'acakKelompok_reviews_v1';
+  // Isi endpoint Formspree / webhook / API Anda di sini agar ulasan otomatis terkirim ke developer.
+  // Contoh: 'https://formspree.io/f/xxxxxxx'
+  const DEVELOPER_REVIEW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbymgz6AlBwS30iB-yyGOKY1NKCq1ul9xUM2I_P_CVme75WiyVM9jqrTZjZ50XlZyT62/exec';
+  // Email developer fallback jika endpoint belum diisi (kosongkan jika tidak ingin membuka aplikasi email).
+  const DEVELOPER_EMAIL = '';
+
+  function initReviews() {
+    const toggleBtn = document.getElementById('btn-toggle-review-form');
+    const form = document.getElementById('review-form');
+    const cancelBtn = document.getElementById('btn-cancel-review');
+    const nameInput = document.getElementById('review-name');
+    const commentInput = document.getElementById('review-comment');
+    const starsContainer = document.getElementById('review-stars');
+    const listEl = document.getElementById('reviews-list');
+    const emptyEl = document.getElementById('reviews-empty');
+    const summaryBadge = document.getElementById('reviews-summary-badge');
+    const avgScoreEl = document.getElementById('reviews-avg-score');
+    const totalCountEl = document.getElementById('reviews-total-count');
+
+    if (!form || !listEl || !starsContainer) return;
+
+    let selectedRating = 5;
+
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReviews(reviews) {
+      try {
+        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function updateStarButtons(rating) {
+      selectedRating = rating;
+      starsContainer.querySelectorAll('.star-btn').forEach((btn) => {
+        const val = Number(btn.dataset.rating);
+        btn.classList.toggle('active', val <= rating);
+      });
+    }
+
+    function renderReviews() {
+      const reviews = loadReviews();
+      listEl.innerHTML = '';
+
+      if (reviews.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        summaryBadge.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      summaryBadge.classList.remove('hidden');
+
+      const totalRating = reviews.reduce((sum, item) => sum + (Number(item.rating) || 5), 0);
+      avgScoreEl.textContent = (totalRating / reviews.length).toFixed(1);
+      totalCountEl.textContent = `(${reviews.length})`;
+
+      reviews.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'review-card';
+
+        const top = document.createElement('div');
+        top.className = 'review-card-top';
+
+        const author = document.createElement('span');
+        author.className = 'review-author';
+        author.textContent = item.name || 'Pengguna';
+
+        const stars = document.createElement('span');
+        stars.className = 'review-stars-display';
+        const r = Math.min(5, Math.max(1, Number(item.rating) || 5));
+        stars.textContent = '★'.repeat(r) + '☆'.repeat(5 - r);
+        stars.setAttribute('aria-label', `${r} dari 5 bintang`);
+
+        top.appendChild(author);
+        top.appendChild(stars);
+
+        const text = document.createElement('p');
+        text.className = 'review-text';
+        text.textContent = item.comment;
+
+        const date = document.createElement('span');
+        date.className = 'review-date';
+        date.textContent = item.dateLabel || '';
+
+        card.appendChild(top);
+        card.appendChild(text);
+        card.appendChild(date);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function sendToDeveloper(review) {
+      if (DEVELOPER_REVIEW_ENDPOINT) {
+        try {
+          const isAppsScript = DEVELOPER_REVIEW_ENDPOINT.includes('script.google.com');
+          await fetch(DEVELOPER_REVIEW_ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': isAppsScript ? 'text/plain;charset=utf-8' : 'application/json',
+              Accept: 'application/json'
+            },
+            body: JSON.stringify({
+              app: 'AcakKelompok',
+              name: review.name,
+              rating: review.rating,
+              comment: review.comment,
+              createdAt: review.createdAt
+            })
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      if (DEVELOPER_EMAIL) {
+        const subject = encodeURIComponent(`[AcakKelompok] Ulasan Baru (${review.rating}/5)`);
+        const body = encodeURIComponent(
+          `Nama: ${review.name}\nRating: ${review.rating}/5\nUlasan:\n${review.comment}\n\nWaktu: ${review.dateLabel}`
+        );
+        window.open(`mailto:${DEVELOPER_EMAIL}?subject=${subject}&body=${body}`, '_blank');
+      }
+      return true;
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = form.classList.toggle('hidden');
+      if (!isHidden) {
+        commentInput.focus();
+      }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      form.classList.add('hidden');
+    });
+
+    starsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.star-btn');
+      if (!btn) return;
+      updateStarButtons(Number(btn.dataset.rating) || 5);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const comment = commentInput.value.trim();
+      if (!comment) {
+        showToast('Mohon isi ulasan terlebih dahulu.');
+        commentInput.focus();
+        return;
+      }
+
+      const now = new Date();
+      const newReview = {
+        id: Date.now(),
+        name: nameInput.value.trim() || 'Pengguna',
+        rating: selectedRating,
+        comment,
+        createdAt: now.toISOString(),
+        dateLabel: now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+      };
+
+      const reviews = loadReviews();
+      reviews.unshift(newReview);
+      saveReviews(reviews.slice(0, 50));
+      renderReviews();
+
+      form.reset();
+      updateStarButtons(5);
+      form.classList.add('hidden');
+
+      await sendToDeveloper(newReview);
+      showToast('Terima kasih! Ulasan Anda telah ditampilkan dan dikirim ke developer.');
+    });
+
+    updateStarButtons(5);
+    renderReviews();
+  }
+
+  function initPresets() {
+    const presetSelect = document.getElementById('preset-select');
+    const btnSave = document.getElementById('btn-save-preset');
+    const btnDelete = document.getElementById('btn-delete-preset');
+    if (!presetSelect || !btnSave || !btnDelete || !el.namesInput) return;
+
+    const PRESET_KEY = 'acak_kelompok_presets_v1';
+    const loadPresets = () => {
+      try {
+        return JSON.parse(localStorage.getItem(PRESET_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    const savePresets = (data) => localStorage.setItem(PRESET_KEY, JSON.stringify(data));
+
+    const renderOptions = (selectedName = '') => {
+      const presets = loadPresets();
+      presetSelect.innerHTML = '<option value="">-- Pilih Preset Tersimpan --</option>';
+      Object.keys(presets).sort().forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selectedName) opt.selected = true;
+        presetSelect.appendChild(opt);
+      });
+      btnDelete.classList.toggle('hidden', !presetSelect.value);
+    };
+
+    presetSelect.addEventListener('change', () => {
+      const name = presetSelect.value;
+      btnDelete.classList.toggle('hidden', !name);
+      if (!name) return;
+      const presets = loadPresets();
+      if (typeof presets[name] === 'string') {
+        el.namesInput.value = presets[name];
+        el.namesInput.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast(`Preset "${name}" dimuat`);
+      }
+    });
+
+    btnSave.addEventListener('click', () => {
+      const content = el.namesInput.value.trim();
+      if (!content) {
+        showToast('Masukkan daftar nama terlebih dahulu sebelum menyimpan preset.');
+        return;
+      }
+      const name = window.prompt('Masukkan nama preset (misal: Kelas 10A, Tim Proyek):');
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      const presets = loadPresets();
+      presets[cleanName] = content;
+      savePresets(presets);
+      renderOptions(cleanName);
+      showToast(`Preset "${cleanName}" disimpan`);
+    });
+
+    btnDelete.addEventListener('click', () => {
+      const name = presetSelect.value;
+      if (!name) return;
+      if (!window.confirm(`Hapus preset "${name}"?`)) return;
+      const presets = loadPresets();
+      delete presets[name];
+      savePresets(presets);
+      renderOptions();
+      showToast(`Preset "${name}" dihapus`);
+    });
+
+    renderOptions();
+  }
+
+  function initPresentationMode() {
+    const btn = document.getElementById('btn-presentation-mode');
+    if (!btn) return;
+
+    const updateState = () => {
+      const isFs = Boolean(document.fullscreenElement);
+      document.body.classList.toggle('presentation-mode', isFs);
+      const label = btn.querySelector('span');
+      if (label) label.textContent = isFs ? 'Keluar Presentasi' : 'Mode Presentasi';
+    };
+
+    btn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch {
+        // Fallback jika fullscreen diblokir browser
+        document.body.classList.toggle('presentation-mode');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateState);
+  }
+
   // Initialize
   loadPersistedState();
   bindEvents();
+  if (window.location.hash === '#spin' || window.location.pathname.toLowerCase().includes('spin.html')) {
+    setAppMode('spin');
+  }
+  initPresets();
+  initPresentationMode();
+  initReviews();
 })();
