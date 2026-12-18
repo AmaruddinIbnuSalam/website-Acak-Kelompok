@@ -179,6 +179,29 @@
                 <small>Otomatis saring nama yang sama persis sebelum mengacak</small>
               </span>
             </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-random-topics" />
+              <span class="toggle-label">
+                <strong>Acak Tema Materi (Opsional)</strong>
+                <small>Bagikan topik/tema materi secara acak ke tiap kelompok</small>
+              </span>
+            </label>
+          </div>
+
+          <div id="topics-input-wrap" class="topics-input-wrap hidden">
+            <div class="topics-header">
+              <label for="topics-input" class="form-label" style="margin-bottom: 0;">Daftar Tema Materi</label>
+              <div class="topics-toolbar">
+                <button type="button" id="btn-sample-topics" class="btn-link">Isi contoh tema</button>
+                <span class="dot-sep" aria-hidden="true">•</span>
+                <span id="topics-count" class="topics-count-badge">0 tema</span>
+              </div>
+            </div>
+            <textarea id="topics-input" class="topics-textarea" rows="4"
+              placeholder="Satu tema per baris atau pisahkan koma:&#10;Pendahuluan &amp; Latar Belakang&#10;Kajian Teori&#10;Metodologi Penelitian&#10;Analisis &amp; Pembahasan"
+              spellcheck="false"></textarea>
+            <p id="topics-helper" class="helper-text">Setiap kelompok akan mendapatkan 1 tema materi secara acak.</p>
           </div>
 
           <button type="button" id="btn-generate" class="btn btn-primary btn-lg btn-full">

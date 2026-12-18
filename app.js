@@ -45,6 +45,15 @@
     'Lukman Hakim',
   ];
 
+  const SAMPLE_TOPICS = [
+    'Pendahuluan & Latar Belakang',
+    'Rumusan Masalah & Tujuan',
+    'Kajian Teori & Literatur',
+    'Metodologi Penelitian',
+    'Analisis & Pembahasan',
+    'Kesimpulan & Saran',
+  ];
+
   // DOM References
   const el = {
     namesInput: document.getElementById('names-input'),
@@ -69,6 +78,12 @@
     customNamesInput: document.getElementById('custom-names-input'),
     optLeader: document.getElementById('opt-leader'),
     optDedupe: document.getElementById('opt-dedupe'),
+    optRandomTopics: document.getElementById('opt-random-topics'),
+    topicsInputWrap: document.getElementById('topics-input-wrap'),
+    btnSampleTopics: document.getElementById('btn-sample-topics'),
+    topicsCount: document.getElementById('topics-count'),
+    topicsInput: document.getElementById('topics-input'),
+    topicsHelper: document.getElementById('topics-helper'),
     optBalanceGender: document.getElementById('opt-balance-gender'),
     genderTaggerWrap: document.getElementById('gender-tagger-wrap'),
     genderSummary: document.getElementById('gender-summary'),
@@ -307,6 +322,8 @@
       optLeader: el.optLeader ? el.optLeader.checked : true,
       optDedupe: el.optDedupe ? el.optDedupe.checked : false,
       optBalanceGender: el.optBalanceGender ? el.optBalanceGender.checked : false,
+      optRandomTopics: el.optRandomTopics ? el.optRandomTopics.checked : false,
+      topicsText: el.topicsInput ? el.topicsInput.value : '',
     };
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
   }
@@ -339,6 +356,8 @@
         if (typeof s.optLeader === 'boolean' && el.optLeader) el.optLeader.checked = s.optLeader;
         if (typeof s.optDedupe === 'boolean' && el.optDedupe) el.optDedupe.checked = s.optDedupe;
         if (el.optBalanceGender && typeof s.optBalanceGender === 'boolean') el.optBalanceGender.checked = s.optBalanceGender;
+        if (el.optRandomTopics && typeof s.optRandomTopics === 'boolean') el.optRandomTopics.checked = s.optRandomTopics;
+        if (el.topicsInput && typeof s.topicsText === 'string') el.topicsInput.value = s.topicsText;
       }
     } catch {
       // Ignore corrupt settings
@@ -367,6 +386,7 @@
     }
 
     toggleCustomNamesField();
+    toggleTopicsField();
     updateParticipantStats();
     updateHistoryBadge();
     resetSpinWheel(false);
@@ -377,6 +397,38 @@
     if (!el.namingStyle || !el.customNamesWrap) return;
     const isCustom = el.namingStyle.value === 'custom';
     el.customNamesWrap.classList.toggle('hidden', !isCustom);
+  }
+
+  function getTopicList() {
+    return el.topicsInput ? parseNames(el.topicsInput.value) : [];
+  }
+
+  function toggleTopicsField() {
+    if (!el.optRandomTopics || !el.topicsInputWrap) return;
+    const enabled = el.optRandomTopics.checked;
+    el.topicsInputWrap.classList.toggle('hidden', !enabled);
+    updateTopicsStats();
+  }
+
+  function getEstimatedGroupCount(totalParticipants) {
+    if (totalParticipants < 2) return 0;
+    const val = el.splitValue ? Math.max(1, parseInt(el.splitValue.value, 10) || 1) : 1;
+    let numGroups = state.splitMode === 'by-groups' ? val : Math.ceil(totalParticipants / val);
+    if (numGroups > totalParticipants) numGroups = totalParticipants;
+    return Math.max(1, numGroups);
+  }
+
+  function updateTopicsStats() {
+    if (!el.topicsCount || !el.topicsHelper) return;
+    const topics = getTopicList();
+    el.topicsCount.textContent = `${topics.length} tema`;
+
+    const estimatedGroups = getEstimatedGroupCount(getActiveParticipants().length);
+    if (estimatedGroups > 0 && topics.length > 0 && topics.length < estimatedGroups) {
+      el.topicsHelper.textContent = `Tema (${topics.length}) lebih sedikit dari perkiraan ${estimatedGroups} kelompok, tema akan dibagi bergilir.`;
+    } else {
+      el.topicsHelper.textContent = 'Setiap kelompok akan mendapatkan 1 tema materi secara acak.';
+    }
   }
 
   function setSplitMode(mode, persist = true) {
@@ -522,6 +574,7 @@
     } else {
       el.splitPreview.textContent = `Estimasi: ${numGroups} kelompok (${remainder} kelompok isi ${baseSize + 1} orang, ${numGroups - remainder} kelompok isi ${baseSize} orang).`;
     }
+    updateTopicsStats();
   }
 
   // --- Core Generation ---
@@ -585,12 +638,24 @@
       .map((s) => s.trim())
       .filter(Boolean);
 
+    let shuffledTopics = [];
+    if (el.optRandomTopics && el.optRandomTopics.checked) {
+      const topics = getTopicList();
+      if (topics.length === 0) {
+        showValidation('Masukkan minimal 1 tema materi atau nonaktifkan opsi Acak Tema Materi.');
+        if (el.topicsInput) el.topicsInput.focus();
+        return;
+      }
+      shuffledTopics = shuffleArray(topics);
+    }
+
     const distributed = distributeParticipants(participants, groupCount, el.optBalanceGender ? el.optBalanceGender.checked : false);
 
     const groups = Array.from({ length: groupCount }, (_, i) => ({
       id: `grp-${Date.now()}-${i}`,
       name: buildGroupName(i, namingStyle, customNames),
       color: GROUP_COLORS[i % GROUP_COLORS.length],
+      topic: shuffledTopics.length > 0 ? shuffledTopics[i % shuffledTopics.length] : '',
       members: distributed[i],
     }));
 
@@ -614,7 +679,8 @@
 
     const totalMembers = state.groups.reduce((sum, g) => sum + g.members.length, 0);
     const anyGenderTagged = state.groups.some((g) => g.members.some((m) => getMemberGender(m) !== ''));
-    el.resultsSummary.textContent = `${totalMembers} peserta terbagi ke dalam ${state.groups.length} kelompok`;
+    const anyTopicAssigned = state.groups.some((g) => Boolean(g.topic));
+    el.resultsSummary.textContent = `${totalMembers} peserta terbagi ke dalam ${state.groups.length} kelompok${anyTopicAssigned ? ' • tema materi diacak' : ''}`;
 
     if (animate) {
       el.groupsGrid.classList.add('shuffling');
@@ -743,7 +809,25 @@
         ul.appendChild(li);
       });
 
-      card.append(header, ul);
+      card.append(header);
+
+      if (group.topic) {
+        const topicBar = document.createElement('div');
+        topicBar.className = 'group-topic-bar';
+
+        const topicLabel = document.createElement('span');
+        topicLabel.className = 'group-topic-label';
+        topicLabel.textContent = 'Tema';
+
+        const topicText = document.createElement('span');
+        topicText.className = 'group-topic-text';
+        topicText.textContent = group.topic;
+
+        topicBar.append(topicLabel, topicText);
+        card.append(topicBar);
+      }
+
+      card.append(ul);
 
       if (anyGenderTagged) {
         const footer = document.createElement('div');
@@ -784,6 +868,7 @@
         id: g.id,
         name: g.name,
         color: g.color,
+        topic: g.topic || '',
         members: g.members.map((m) => (typeof m === 'string' ? m : { ...m })),
       })),
     };
@@ -834,7 +919,8 @@
 
       const meta = document.createElement('div');
       meta.className = 'history-item-meta';
-      meta.textContent = `${total} peserta • ${entry.groups.length} kelompok`;
+      const hasTopic = entry.groups.some((g) => Boolean(g.topic));
+      meta.textContent = `${total} peserta • ${entry.groups.length} kelompok${hasTopic ? ' • tema materi' : ''}`;
 
       const restoreBtn = document.createElement('button');
       restoreBtn.type = 'button';
@@ -877,6 +963,9 @@
     state.groups.forEach((group) => {
       const name = group.name.trim() || 'Kelompok';
       lines.push(`*${name}* (${group.members.length} orang)`);
+      if (group.topic) {
+        lines.push(`Tema Materi: ${group.topic}`);
+      }
       group.members.forEach((m, idx) => {
         const memberName = getMemberName(m);
         const g = getMemberGender(m);
@@ -915,17 +1004,25 @@
     if (state.groups.length === 0) return;
 
     const hasGender = state.groups.some((g) => g.members.some((m) => getMemberGender(m) !== ''));
-    const rows = [hasGender ? ['Kelompok', 'No', 'Nama Peserta', 'Gender', 'Peran'] : ['Kelompok', 'No', 'Nama Peserta', 'Peran']];
+    const hasTopic = state.groups.some((g) => Boolean(g.topic));
+    const headerRow = ['Kelompok'];
+    if (hasTopic) headerRow.push('Tema Materi');
+    headerRow.push('No', 'Nama Peserta');
+    if (hasGender) headerRow.push('Gender');
+    headerRow.push('Peran');
+    const rows = [headerRow];
+
     state.groups.forEach((group) => {
       group.members.forEach((member, idx) => {
         const role = state.hasLeader && idx === 0 ? 'Ketua' : 'Anggota';
         const memberName = getMemberName(member);
         const memberGender = getMemberGender(member);
-        if (hasGender) {
-          rows.push([group.name, idx + 1, memberName, memberGender || '-', role]);
-        } else {
-          rows.push([group.name, idx + 1, memberName, role]);
-        }
+        const row = [group.name];
+        if (hasTopic) row.push(group.topic || '-');
+        row.push(idx + 1, memberName);
+        if (hasGender) row.push(memberGender || '-');
+        row.push(role);
+        rows.push(row);
       });
     });
 
@@ -1353,7 +1450,25 @@
         ul.appendChild(li);
       });
 
-      card.append(header, ul);
+      card.append(header);
+
+      if (group.topic) {
+        const topicBar = document.createElement('div');
+        topicBar.className = 'group-topic-bar';
+
+        const topicLabel = document.createElement('span');
+        topicLabel.className = 'group-topic-label';
+        topicLabel.textContent = 'Tema';
+
+        const topicText = document.createElement('span');
+        topicText.className = 'group-topic-text';
+        topicText.textContent = group.topic;
+
+        topicBar.append(topicLabel, topicText);
+        card.append(topicBar);
+      }
+
+      card.append(ul);
       el.spinGroupsGrid.appendChild(card);
     });
   }
@@ -1401,6 +1516,28 @@
     }
     if (el.optLeader) {
       el.optLeader.addEventListener('change', saveSettings);
+    }
+    if (el.optRandomTopics) {
+      el.optRandomTopics.addEventListener('change', () => {
+        toggleTopicsField();
+        saveSettings();
+      });
+    }
+    if (el.topicsInput) {
+      el.topicsInput.addEventListener('input', () => {
+        updateTopicsStats();
+        saveSettings();
+      });
+    }
+    if (el.btnSampleTopics) {
+      el.btnSampleTopics.addEventListener('click', () => {
+        if (!el.topicsInput) return;
+        el.topicsInput.value = SAMPLE_TOPICS.join('\n');
+        updateTopicsStats();
+        saveSettings();
+        showValidation('');
+        showToast('6 contoh tema materi dimasukkan.');
+      });
     }
 
     el.btnSample.addEventListener('click', () => {
