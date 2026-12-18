@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcakKelompok — Pembagi Anggota Kelompok Acak</title>
+  <meta name="description"
+    content="Buat pembagian anggota kelompok secara acak, adil, dan cepat. Mendukung impor daftar nama, penentuan ketua kelompok, drag-and-drop, serta ekspor WhatsApp, CSV, dan Cetak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 3h5v5" />
+              <path d="M4 20L21 3" />
+              <path d="M21 16v5h-5" />
+              <path d="M15 15l6 6" />
+              <path d="M4 4l5 5" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">AcakKelompok</h1>
+            <p class="brand-subtitle">Pembagi anggota kelompok adil &amp; instan</p>
+          </div>
+        </div>
+
+        <nav class="mode-nav" aria-label="Pilih fitur">
+          <button type="button" class="mode-tab active" data-app-mode="groups">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Bagi Kelompok</span>
+          </button>
+          <button type="button" class="mode-tab" data-app-mode="spin">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+              <line x1="12" y1="2" x2="12" y2="9" />
+              <line x1="12" y1="15" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="9" y2="12" />
+              <line x1="15" y1="12" x2="22" y2="12" />
+            </svg>
+            <span>Roda Putar (Spin)</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-history" class="btn btn-ghost btn-sm" title="Lihat riwayat pengacakan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Riwayat</span>
+            <span id="history-badge" class="badge-count hidden">0</span>
+          </button>
+
+          <button type="button" id="btn-theme" class="btn btn-ghost btn-icon" aria-label="Ganti tema gelap/terang"
+            title="Ganti tema">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+      <!-- Left Panel: Input & Configuration -->
+      <section class="panel config-panel no-print" aria-label="Pengaturan Peserta dan Kelompok">
+        <div class="panel-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">1. Daftar Peserta</h2>
+              <p class="section-desc">Masukkan satu nama per baris atau pisahkan dengan koma.</p>
+            </div>
+            <span id="participant-count" class="pill pill-primary">0 peserta</span>
+          </div>
+
+          <div class="textarea-toolbar">
+            <button type="button" id="btn-sample" class="btn-link">Isi contoh nama</button>
+            <div class="toolbar-right">
+              <label for="file-import" class="btn-link" style="cursor: pointer;">
+                Impor .txt/.csv
+                <input type="file" id="file-import" accept=".txt,.csv" class="sr-only" />
+              </label>
+              <span class="dot-sep" aria-hidden="true">•</span>
+              <button type="button" id="btn-dedupe" class="btn-link hidden">Hapus duplikat (<span
+                  id="dupe-count">0</span>)</button>
+              <button type="button" id="btn-clear" class="btn-link text-danger">Bersihkan</button>
+            </div>
+          </div>
+
+          <textarea id="names-input" class="names-textarea" rows="9"
+            placeholder="Contoh:&#10;Andi Pratama (L)&#10;Budi Santoso (L)&#10;Citra Lestari (P)&#10;Dewi Anggraini (P)&#10;atau tulis nama saja lalu pilih L / P di bawah"
+            spellcheck="false"></textarea>
+
+          <div id="gender-tagger-wrap" class="gender-tagger-wrap hidden">
+            <div class="gender-tagger-header">
+              <span class="gender-tagger-title">Tandai Gender (Cowo = L, Cewe = P)</span>
+              <span id="gender-summary" class="gender-summary">0 L • 0 P</span>
+            </div>
+            <div id="gender-tagger-list" class="gender-tagger-list"></div>
+          </div>
+
+          <div id="validation-msg" class="alert-inline hidden" role="status"></div>
+        </div>
+
+        <div id="group-config-card" class="panel-card">
+          <h2 class="section-title">2. Pengaturan Pembagian</h2>
+
+          <!-- Mode Split Selector -->
+          <div class="segmented-control" role="tablist" aria-label="Metode pembagian">
+            <button type="button" class="seg-btn active" data-mode="by-groups" role="tab" aria-selected="true">
+              Jumlah Kelompok
+            </button>
+            <button type="button" class="seg-btn" data-mode="by-size" role="tab" aria-selected="false">
+              Anggota / Kelompok
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="split-value" id="split-value-label" class="form-label">Ingin dibagi menjadi berapa
+              kelompok?</label>
+            <div class="stepper">
+              <button type="button" id="btn-dec" class="stepper-btn" aria-label="Kurangi">−</button>
+              <input type="number" id="split-value" class="stepper-input" min="1" max="100" value="4" />
+              <button type="button" id="btn-inc" class="stepper-btn" aria-label="Tambah">+</button>
+            </div>
+            <p id="split-preview" class="helper-text">Masukkan minimal 2 peserta untuk melihat estimasi pembagian.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="naming-style" class="form-label">Penamaan Kelompok</label>
+            <select id="naming-style" class="form-select">
+              <option value="number">Angka (Kelompok 1, Kelompok 2, ...)</option>
+              <option value="letter">Huruf (Kelompok A, Kelompok B, ...)</option>
+              <option value="custom">Nama Kustom (Tim Merah, Tim Biru, ...)</option>
+            </select>
+          </div>
+
+          <div id="custom-names-wrap" class="form-group hidden">
+            <label for="custom-names-input" class="form-label">Daftar Nama Kelompok (pisahkan koma)</label>
+            <input type="text" id="custom-names-input" class="form-input"
+              placeholder="Tim Garuda, Tim Rajawali, Tim Elang, Tim Merpati" />
+          </div>
+
+          <!-- Toggles -->
+          <div class="toggles-list">
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-balance-gender" checked />
+              <span class="toggle-label">
+                <strong>Seimbangkan Gender (Cowo / Cewe)</strong>
+                <small>Ratakan jumlah L &amp; P di setiap kelompok (pakai tag (L)/(P) atau klik di daftar)</small>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-leader" checked />
+              <span class="toggle-label">
+                <strong>Tunjuk Ketua Kelompok</strong>
+                <small>Anggota pertama di tiap kelompok ditandai sebagai ketua</small>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-dedupe" checked />
+              <span class="toggle-label">
+                <strong>Abaikan Nama Duplikat</strong>
+                <small>Otomatis saring nama yang sama persis sebelum mengacak</small>
+              </span>
+            </label>
+          </div>
+
+          <button type="button" id="btn-generate" class="btn btn-primary btn-lg btn-full">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8" />
+              <line x1="4" y1="20" x2="21" y2="3" />
+              <polyline points="21 16 21 21 16 21" />
+              <line x1="15" y1="15" x2="21" y2="21" />
+              <line x1="4" y1="4" x2="9" y2="9" />
+            </svg>
+            <span>Acak Kelompok Sekarang</span>
+          </button>
+        </div>
+
+        <!-- Spin Configuration Card -->
+        <div id="spin-config-card" class="panel-card hidden">
+          <h2 class="section-title">2. Pengaturan Roda Putar</h2>
+
+          <div class="segmented-control" role="tablist" aria-label="Mode roda putar">
+            <button type="button" class="spin-mode-btn active" data-spin-mode="pick" role="tab" aria-selected="true">
+              Acak Nama
+            </button>
+            <button type="button" class="spin-mode-btn" data-spin-mode="assign-groups" role="tab" aria-selected="false">
+              Putar ke Kelompok
+            </button>
+          </div>
+
+          <div id="spin-group-count-wrap" class="form-group hidden">
+            <label for="spin-group-count" class="form-label">Jumlah kelompok tujuan</label>
+            <div class="stepper">
+              <button type="button" id="btn-spin-grp-dec" class="stepper-btn" aria-label="Kurangi kelompok">−</button>
+              <input type="number" id="spin-group-count" class="stepper-input" min="2" max="20" value="4" />
+              <button type="button" id="btn-spin-grp-inc" class="stepper-btn" aria-label="Tambah kelompok">+</button>
+            </div>
+            <p class="helper-text">Peserta yang terpilih akan masuk ke kelompok secara bergilir.</p>
+          </div>
+
+          <div class="toggles-list">
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-spin-remove" checked />
+              <span class="toggle-label">
+                <strong>Keluarkan Setelah Terpilih</strong>
+                <small>Nama pemenang otomatis dihapus dari roda agar tidak terpilih ulang</small>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="opt-spin-sound" checked />
+              <span class="toggle-label">
+                <strong>Efek Suara Roda</strong>
+                <small>Bunyi klik saat berputar dan nada saat berhenti</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="spin-config-actions">
+            <button type="button" id="btn-spin-main" class="btn btn-primary btn-lg btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                <polyline points="22 4 21 9 16 8" />
+              </svg>
+              <span>Putar Roda (Spin)</span>
+            </button>
+            <div class="spin-sub-actions">
+              <button type="button" id="btn-spin-shuffle" class="btn btn-secondary btn-sm">Acak Urutan Roda</button>
+              <button type="button" id="btn-spin-reset" class="btn btn-secondary btn-sm">Reset Roda</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Results -->
+      <section id="group-results-panel" class="panel results-panel" aria-label="Hasil Pembagian Kelompok">
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <h2>Siap Membagi Kelompok</h2>
+          <p>
+            Masukkan daftar nama peserta di sebelah kiri, atur jumlah kelompok atau ukuran anggota, lalu klik
+            <strong>Acak Kelompok Sekarang</strong>.
+          </p>
+          <button type="button" id="btn-empty-sample" class="btn btn-secondary">
+            Coba dengan 12 Nama Contoh
+          </button>
+        </div>
+
+        <!-- Results View -->
+        <div id="results-view" class="results-view hidden">
+          <div class="results-header">
+            <div class="results-meta">
+              <div class="title-row">
+                <input type="text" id="session-title-input" class="session-title-input" value="Hasil Pembagian Kelompok"
+                  aria-label="Judul pembagian kelompok" />
+              </div>
+              <p id="results-summary" class="results-summary"></p>
+            </div>
+
+            <div class="results-actions no-print">
+              <button type="button" id="btn-reshuffle" class="btn btn-primary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
+                Acak Ulang
+              </button>
+              <button type="button" id="btn-copy" class="btn btn-secondary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                Salin Teks
+              </button>
+              <button type="button" id="btn-csv" class="btn btn-secondary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Unduh CSV
+              </button>
+              <button type="button" id="btn-print" class="btn btn-secondary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9" />
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                  <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                Cetak / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="drag-hint no-print">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>Tips: Seret anggota ke kartu kelompok lain untuk memindahkan posisi, atau klik nama kelompok untuk
+              menggantinya.</span>
+          </div>
+
+          <div id="groups-grid" class="groups-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Spin Wheel -->
+      <section id="spin-panel" class="panel spin-panel hidden" aria-label="Roda Putar Acak">
+        <div class="spin-stage-card">
+          <div class="spin-stage-header">
+            <div>
+              <h2 class="section-title">Roda Putar Acak</h2>
+              <p id="spin-remaining-label" class="section-desc">0 peserta tersisa di roda</p>
+            </div>
+            <div class="spin-stage-badges">
+              <span id="spin-next-target-badge" class="pill pill-primary hidden">Giliran: Kelompok 1</span>
+            </div>
+          </div>
+
+          <div class="wheel-wrapper">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <canvas id="spin-canvas" width="460" height="460"></canvas>
+            <button type="button" id="btn-spin-center" class="wheel-center-btn" aria-label="Putar roda">
+              SPIN
+            </button>
+          </div>
+
+          <!-- Winner Callout -->
+          <div id="spin-winner-card" class="spin-winner-card hidden" aria-live="polite">
+            <div class="winner-info">
+              <span class="winner-kicker">Terpilih</span>
+              <strong id="spin-winner-name" class="winner-name"></strong>
+              <span id="spin-winner-group" class="winner-group-tag hidden"></span>
+            </div>
+            <div class="winner-actions">
+              <button type="button" id="btn-winner-remove" class="btn btn-secondary btn-sm hidden">Keluarkan dari Roda</button>
+              <button type="button" id="btn-winner-spin-again" class="btn btn-primary btn-sm">Putar Lagi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spin Results / Picked List or Live Groups -->
+        <div class="panel-card spin-results-card">
+          <div class="section-header">
+            <div>
+              <h3 id="spin-results-title" class="section-title">Daftar Nama Terpilih</h3>
+              <p id="spin-results-desc" class="section-desc">Hasil putaran akan tercatat di sini secara berurutan.</p>
+            </div>
+            <div class="spin-results-actions">
+              <button type="button" id="btn-spin-copy" class="btn btn-secondary btn-sm">Salin Hasil</button>
+              <button type="button" id="btn-spin-clear-results" class="btn btn-ghost btn-sm text-danger">Hapus Hasil</button>
+            </div>
+          </div>
+
+          <div id="spin-picked-empty" class="spin-picked-empty">
+            Belum ada nama yang terpilih. Tekan <strong>SPIN</strong> pada roda untuk memulai!
+          </div>
+
+          <ol id="spin-picked-list" class="spin-picked-list hidden"></ol>
+          <div id="spin-groups-grid" class="groups-grid hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- History Drawer Modal -->
+  <div id="history-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true"
+    aria-labelledby="history-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="history-modal-title">Riwayat Pengacakan</h3>
+        <div class="modal-header-actions">
+          <button type="button" id="btn-clear-history" class="btn-link text-danger">Hapus semua</button>
+          <button type="button" id="btn-close-history" class="btn btn-ghost btn-icon"
+            aria-label="Tutup riwayat">✕</button>
+        </div>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
