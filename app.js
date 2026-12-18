@@ -417,8 +417,13 @@
     return getParticipantEntries().map((entry) => entry.name);
   }
 
+  const NAMES_PLACEHOLDERS = {
+    groups: 'Contoh:\nAndi Pratama (L)\nBudi Santoso (L)\nCitra Lestari (P)\nDewi Anggraini (P)\natau tulis nama saja lalu pilih L / P di bawah',
+    spin: 'Contoh:\nAndi Pratama\nBudi Santoso\nCitra Lestari\nDewi Anggraini',
+  };
+
   function renderGenderTagger(entries) {
-    const enabled = el.optBalanceGender.checked && entries.length > 0;
+    const enabled = state.appMode === 'groups' && el.optBalanceGender.checked && entries.length > 0;
     el.genderTaggerWrap.classList.toggle('hidden', !enabled);
     if (!enabled) return;
 
@@ -950,6 +955,8 @@
     el.groupResultsPanel.classList.toggle('hidden', isSpin);
     el.spinConfigCard.classList.toggle('hidden', !isSpin);
     el.spinPanel.classList.toggle('hidden', !isSpin);
+    el.namesInput.placeholder = isSpin ? NAMES_PLACEHOLDERS.spin : NAMES_PLACEHOLDERS.groups;
+    renderGenderTagger(getParticipantEntries());
 
     if (isSpin) {
       drawSpinWheel();
@@ -1393,7 +1400,9 @@
       el.namesInput.value = SAMPLE_NAMES.join('\n');
       updateParticipantStats();
       showValidation('');
-      showToast('12 nama contoh (6 L, 6 P) dimasukkan.');
+      showToast(state.appMode === 'spin'
+        ? '12 nama contoh dimasukkan.'
+        : '12 nama contoh (6 L, 6 P) dimasukkan.');
     });
 
     el.btnEmptySample.addEventListener('click', () => {
