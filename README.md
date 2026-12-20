@@ -6,6 +6,7 @@ Kumpulan alat produktivitas berbasis web yang berjalan **100% di browser** (*cli
 2. **Roda Putar (Spin)** (`pages/spin.html`) — Pemilihan nama acak interaktif menggunakan roda putar dengan efek suara, mode *Acak Nama* dan *Putar ke Kelompok*.
 3. **Kalkulator Ilmiah** (`pages/kalkulator.html`) — Kalkulator ilmiah berbasis Desmos Scientific Calculator dengan dukungan tema gelap/terang.
 4. **RapiDok — PDF, Word & Kompres** (`rapidok/index.html`) — Konversi **PDF ↔ Word (`.docx`)** 1:1, **Kompres PDF** dengan pilihan target ukuran (`0–1 MB`, `2 MB`, `3 MB`, `4 MB`, `5 MB`, `Kustom`), Gabung PDF, Pisah PDF, PDF ke Gambar, Gambar ke PDF, dan Kompres Gambar.
+5. **Media Downloader** (`downloader/index.html`) — Unduh video **YouTube**, **TikTok**, **Instagram**, serta ekstrak **Lagu / Audio (MP3)** menggunakan `yt-dlp` dan `ffmpeg`.
 
 ---
 
@@ -26,17 +27,36 @@ Kumpulan alat produktivitas berbasis web yang berjalan **100% di browser** (*cli
 ├── rapidok/                    # Aplikasi RapiDok (PDF, Word & Kompres)
 │   ├── index.html
 │   └── assets/
+├── downloader/                 # Fitur Media Downloader (YouTube, TikTok, IG & Lagu)
+│   ├── index.html
+│   ├── style.css
+│   ├── downloader.js
+│   └── service.js
+├── server.js                   # Server lokal Node.js (.env & API backend)
 └── README.md                   # Dokumentasi proyek
 ```
 
 ---
 
-## Cara Menjalankan Secara Lokal
+## Konfigurasi `.env` & Menjalankan Secara Lokal
 
-Karena seluruh halaman bersifat statis, jalankan menggunakan *static server* apa saja di folder root proyek, misalnya:
+Seluruh kunci dan endpoint API disimpan di file `.env` (lihat contoh di `.env.example`):
+
+- `PORT` — Port server lokal (default `3000`)
+- `DESMOS_API_KEY` — API key untuk Desmos Scientific Calculator
+- `DEVELOPER_REVIEW_ENDPOINT` — Endpoint webhook / Google Apps Script untuk pengiriman ulasan
+- `DEVELOPER_EMAIL` — Email fallback opsional jika endpoint ulasan tidak diisi
+
+Jalankan server lokal (memerlukan Node.js v18+):
 
 ```bash
-npx serve .
+npm start
 ```
 
-Lalu buka `http://localhost:3000/` (atau `dashboard.html`).
+atau langsung:
+
+```bash
+node server.js
+```
+
+Lalu buka `http://localhost:3000/`.

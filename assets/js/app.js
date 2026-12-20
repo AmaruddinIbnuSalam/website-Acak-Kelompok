@@ -1742,14 +1742,10 @@
   }
 
   // =========================================================
-  // App Usage Reviews (Display at bottom + Send to Developer)
+  // App Usage Reviews (Display at bottom + Send via /api/reviews)
   // =========================================================
   const REVIEWS_STORAGE_KEY = 'acakKelompok_reviews_v1';
-  // Isi endpoint Formspree / webhook / API Anda di sini agar ulasan otomatis terkirim ke developer.
-  // Contoh: 'https://formspree.io/f/xxxxxxx'
-  const DEVELOPER_REVIEW_ENDPOINT = 'https://script.google.com/macros/s/AKfycbymgz6AlBwS30iB-yyGOKY1NKCq1ul9xUM2I_P_CVme75WiyVM9jqrTZjZ50XlZyT62/exec';
-  // Email developer fallback jika endpoint belum diisi (kosongkan jika tidak ingin membuka aplikasi email).
-  const DEVELOPER_EMAIL = '';
+  // Konfigurasi endpoint & email developer disimpan di file .env dan diakses melalui server (/api/reviews & /api/config).
 
   function initReviews() {
     const toggleBtn = document.getElementById('btn-toggle-review-form');
@@ -1849,35 +1845,42 @@
     }
 
     async function sendToDeveloper(review) {
-      if (DEVELOPER_REVIEW_ENDPOINT) {
-        try {
-          const isAppsScript = DEVELOPER_REVIEW_ENDPOINT.includes('script.google.com');
-          await fetch(DEVELOPER_REVIEW_ENDPOINT, {
-            method: 'POST',
-            headers: {
-              'Content-Type': isAppsScript ? 'text/plain;charset=utf-8' : 'application/json',
-              Accept: 'application/json'
-            },
-            body: JSON.stringify({
-              app: 'AcakKelompok',
-              name: review.name,
-              rating: review.rating,
-              comment: review.comment,
-              createdAt: review.createdAt
-            })
-          });
-          return true;
-        } catch {
-          return false;
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            name: review.name,
+            rating: review.rating,
+            comment: review.comment,
+            createdAt: review.createdAt
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.forwarded) return true;
         }
+      } catch {
+        // Fallback ke email jika endpoint server tidak tersedia
       }
 
-      if (DEVELOPER_EMAIL) {
-        const subject = encodeURIComponent(`[AcakKelompok] Ulasan Baru (${review.rating}/5)`);
-        const body = encodeURIComponent(
-          `Nama: ${review.name}\nRating: ${review.rating}/5\nUlasan:\n${review.comment}\n\nWaktu: ${review.dateLabel}`
-        );
-        window.open(`mailto:${DEVELOPER_EMAIL}?subject=${subject}&body=${body}`, '_blank');
+      try {
+        const cfgRes = await fetch('/api/config', { cache: 'no-store' });
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg.developerEmail) {
+            const subject = encodeURIComponent(`[AcakKelompok] Ulasan Baru (${review.rating}/5)`);
+            const body = encodeURIComponent(
+              `Nama: ${review.name}\nRating: ${review.rating}/5\nUlasan:\n${review.comment}\n\nWaktu: ${review.dateLabel}`
+            );
+            window.open(`mailto:${cfg.developerEmail}?subject=${subject}&body=${body}`, '_blank');
+          }
+        }
+      } catch {
+        // Abaikan jika offline
       }
       return true;
     }

@@ -1,0 +1,13 @@
+{
+  "name": "acak-kelompok-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workspace Alat AcakKelompok & RapiDok",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

@@ -105,17 +105,14 @@
     </main>
   </div>
 
-  <!-- Desmos Scientific Calculator API -->
-  <script src="https://www.desmos.com/api/v1.12/calculator.js?apiKey=7e0c2d857e2e44ee8ad65d042b21ab84"></script>
+  <!-- Desmos Scientific Calculator API (Key loaded from .env via /api/config) -->
   <script>
-    (function () {
+    (async function () {
       const savedTheme = localStorage.getItem('acak_kelompok_theme_v1') || 'light';
       document.documentElement.setAttribute('data-theme', savedTheme);
 
       const elt = document.getElementById('calculator');
-      const calculator = Desmos.ScientificCalculator(elt, {
-        invertedColors: savedTheme === 'dark'
-      });
+      let calculator = null;
 
       const themeBtn = document.getElementById('btn-calc-theme');
       if (themeBtn) {
@@ -124,8 +121,36 @@
           const next = current === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
           localStorage.setItem('acak_kelompok_theme_v1', next);
-          calculator.updateSettings({ invertedColors: next === 'dark' });
+          if (calculator) {
+            calculator.updateSettings({ invertedColors: next === 'dark' });
+          }
         });
+      }
+
+      try {
+        const res = await fetch('/api/config', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Gagal memuat konfigurasi API');
+        const config = await res.json();
+        const apiKey = (config.desmosApiKey || '').trim();
+        if (!apiKey) {
+          elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">DESMOS_API_KEY belum diatur di file <code>.env</code>.</p>';
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://www.desmos.com/api/v1.12/calculator.js?apiKey=' + encodeURIComponent(apiKey);
+        script.onload = function () {
+          const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          calculator = Desmos.ScientificCalculator(elt, {
+            invertedColors: activeTheme === 'dark'
+          });
+        };
+        script.onerror = function () {
+          elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">Gagal memuat script Desmos Scientific Calculator.</p>';
+        };
+        document.body.appendChild(script);
+      } catch (err) {
+        elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">Tidak dapat terhubung ke server konfigurasi. Jalankan aplikasi melalui <code>npm start</code> (<code>node server.js</code>).</p>';
       }
     })();
   </script>
