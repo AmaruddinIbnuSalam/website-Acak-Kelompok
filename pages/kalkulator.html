@@ -129,34 +129,38 @@
         });
       }
 
-      try {
-        const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-store' });
-        const contentType = res.headers.get('content-type') || '';
-        if (!res.ok || !contentType.includes('application/json')) {
-          throw new Error('Server konfigurasi tidak tersedia');
+      let apiKey = ((window.APP_CONFIG && window.APP_CONFIG.DESMOS_API_KEY) || '').trim();
+      const host = window.location.hostname;
+      if (!apiKey && (API_BASE || host === 'localhost' || host === '127.0.0.1')) {
+        try {
+          const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-store' });
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && contentType.includes('application/json')) {
+            const config = await res.json();
+            apiKey = (config.desmosApiKey || '').trim();
+          }
+        } catch {
+          // Abaikan jika server lokal tidak aktif
         }
-        const config = await res.json();
-        const apiKey = (config.desmosApiKey || '').trim();
-        if (!apiKey) {
-          elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">DESMOS_API_KEY belum diatur di file <code>.env</code>.</p>';
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = 'https://www.desmos.com/api/v1.12/calculator.js?apiKey=' + encodeURIComponent(apiKey);
-        script.onload = function () {
-          const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
-          calculator = Desmos.ScientificCalculator(elt, {
-            invertedColors: activeTheme === 'dark'
-          });
-        };
-        script.onerror = function () {
-          elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">Gagal memuat script Desmos Scientific Calculator.</p>';
-        };
-        document.body.appendChild(script);
-      } catch (err) {
-        elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">Tidak dapat terhubung ke server konfigurasi. Jalankan aplikasi melalui <code>npm start</code> (<code>node server.js</code>).</p>';
       }
+
+      if (!apiKey) {
+        elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">DESMOS_API_KEY belum diatur. Isi di <code>.env</code> (lokal) atau GitHub Secrets (GitHub Pages).</p>';
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'https://www.desmos.com/api/v1.12/calculator.js?apiKey=' + encodeURIComponent(apiKey);
+      script.onload = function () {
+        const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        calculator = Desmos.ScientificCalculator(elt, {
+          invertedColors: activeTheme === 'dark'
+        });
+      };
+      script.onerror = function () {
+        elt.innerHTML = '<p style="padding:1.5rem;text-align:center;">Gagal memuat script Desmos Scientific Calculator.</p>';
+      };
+      document.body.appendChild(script);
     })();
   </script>
 </body>

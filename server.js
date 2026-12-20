@@ -36,6 +36,14 @@ const DEVELOPER_EMAIL = (process.env.DEVELOPER_EMAIL || '')
   .map((email) => email.trim())
   .filter(Boolean)
   .join(',');
+const FIREBASE_CONFIG = {
+  apiKey: (process.env.FIREBASE_API_KEY || '').trim(),
+  authDomain: (process.env.FIREBASE_AUTH_DOMAIN || '').trim(),
+  projectId: (process.env.FIREBASE_PROJECT_ID || '').trim(),
+  storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || '').trim(),
+  messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || '').trim(),
+  appId: (process.env.FIREBASE_APP_ID || '').trim(),
+};
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -121,6 +129,7 @@ async function handleApi(req, res, url) {
       desmosApiKey: DESMOS_API_KEY,
       hasReviewEndpoint: Boolean(DEVELOPER_REVIEW_ENDPOINT),
       developerEmail: DEVELOPER_EMAIL,
+      firebaseConfig: FIREBASE_CONFIG,
     });
     return true;
   }
@@ -215,6 +224,11 @@ function serveStatic(req, res, pathname) {
 
     fs.readFile(filePath, (readErr, data) => {
       if (readErr) {
+        if (relativePath === 'assets/js/config.js') {
+          res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+          res.end('window.APP_CONFIG = window.APP_CONFIG || {};\n');
+          return;
+        }
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('404 Not Found');
         return;
