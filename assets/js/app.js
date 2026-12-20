@@ -1845,8 +1845,9 @@
     }
 
     async function sendToDeveloper(review) {
+      const API_BASE = ((window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || '').replace(/\/+$/, '');
       try {
-        const res = await fetch('/api/reviews', {
+        const res = await fetch(`${API_BASE}/api/reviews`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1868,7 +1869,7 @@
       }
 
       try {
-        const cfgRes = await fetch('/api/config', { cache: 'no-store' });
+        const cfgRes = await fetch(`${API_BASE}/api/config`, { cache: 'no-store' });
         if (cfgRes.ok) {
           const cfg = await cfgRes.json();
           if (cfg.developerEmail) {

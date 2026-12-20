@@ -28,8 +28,6 @@ function loadEnvFile(envPath) {
 
 loadEnvFile(path.join(ROOT_DIR, '.env'));
 
-const downloaderService = require('./downloader/service');
-
 const PORT = Number(process.env.PORT) || 3000;
 const DESMOS_API_KEY = (process.env.DESMOS_API_KEY || '').trim();
 const DEVELOPER_REVIEW_ENDPOINT = (process.env.DEVELOPER_REVIEW_ENDPOINT || '').trim();
@@ -65,11 +63,17 @@ const BLOCKED_FILES = new Set([
   'server.js',
   'package.json',
   'package-lock.json',
-  'downloader/service.js',
 ]);
+
+function setCorsHeaders(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+}
 
 function sendJson(res, statusCode, data) {
   const payload = JSON.stringify(data);
+  setCorsHeaders(res);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -96,7 +100,21 @@ function readRequestBody(req, maxBytes = 64 * 1024) {
 }
 
 async function handleApi(req, res, url) {
-  const { pathname, searchParams } = url;
+  const { pathname } = url;
+
+  if (pathname.startsWith('/api/')) {
+    setCorsHeaders(res);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return true;
+    }
+  }
+
+  if (req.method === 'GET' && pathname === '/api/health') {
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
 
   if (req.method === 'GET' && pathname === '/api/config') {
     sendJson(res, 200, {
@@ -145,36 +163,6 @@ async function handleApi(req, res, url) {
       });
     } catch (err) {
       sendJson(res, 500, { ok: false, error: err.message || 'Gagal mengirim ulasan.' });
-    }
-    return true;
-  }
-
-  if (req.method === 'POST' && pathname === '/api/downloader/info') {
-    try {
-      const rawBody = await readRequestBody(req);
-      const payload = JSON.parse(rawBody || '{}');
-      const info = await downloaderService.getMediaInfo(payload.url);
-      sendJson(res, 200, info);
-    } catch (err) {
-      sendJson(res, 400, { ok: false, error: err.message || 'Gagal membaca info media.' });
-    }
-    return true;
-  }
-
-  if (req.method === 'GET' && pathname === '/api/downloader/download') {
-    try {
-      await downloaderService.downloadMedia({
-        url: searchParams.get('url') || '',
-        type: searchParams.get('type') || 'video',
-        quality: searchParams.get('quality') || '720',
-        res,
-      });
-    } catch (err) {
-      if (!res.headersSent) {
-        sendJson(res, 400, { ok: false, error: err.message || 'Gagal mengunduh media.' });
-      } else {
-        res.end();
-      }
     }
     return true;
   }

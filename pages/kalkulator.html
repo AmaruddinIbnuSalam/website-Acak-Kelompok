@@ -106,8 +106,10 @@
   </div>
 
   <!-- Desmos Scientific Calculator API (Key loaded from .env via /api/config) -->
+  <script src="../assets/js/config.js"></script>
   <script>
     (async function () {
+      const API_BASE = ((window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || '').replace(/\/+$/, '');
       const savedTheme = localStorage.getItem('acak_kelompok_theme_v1') || 'light';
       document.documentElement.setAttribute('data-theme', savedTheme);
 
@@ -128,8 +130,11 @@
       }
 
       try {
-        const res = await fetch('/api/config', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Gagal memuat konfigurasi API');
+        const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-store' });
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error('Server konfigurasi tidak tersedia');
+        }
         const config = await res.json();
         const apiKey = (config.desmosApiKey || '').trim();
         if (!apiKey) {
