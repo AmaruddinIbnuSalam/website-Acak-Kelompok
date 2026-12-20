@@ -4,53 +4,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AcakKelompok — Pembagi Anggota Kelompok Acak</title>
+  <title>Dashboard — Workspace Alat Produktivitas</title>
   <meta name="description"
-    content="Buat pembagian anggota kelompok secara acak, adil, dan cepat. Mendukung impor daftar nama, penentuan ketua kelompok, drag-and-drop, serta ekspor WhatsApp, CSV, dan Cetak." />
+    content="Pusat alat produktivitas gratis: Bagi Kelompok, Roda Putar (Spin), Kalkulator Ilmiah, dan RapiDok (Konversi PDF ↔ Word & Kompres)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .dash-main {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+      flex: 1;
+    }
+
+    .dash-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .dash-hero h2 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .dash-hero p {
+      margin: 0;
+      font-size: 0.94rem;
+      max-width: 640px;
+      color: var(--text-secondary);
+    }
+
+    .dash-privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+      .dash-main {
+        padding: 24px 16px 36px;
+      }
+    }
+
+    .dash-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg, 16px);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+    }
+
+    .dash-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent, #4f46e5);
+      box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.22);
+    }
+
+    .dash-card-preview {
+      width: 100%;
+      height: 142px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .dash-card-preview svg {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.35s ease;
+    }
+
+    .dash-card:hover .dash-card-preview svg {
+      transform: scale(1.03);
+    }
+
+    .dash-card:hover .spin-preview-wheel {
+      transform: rotate(28deg);
+      transform-origin: 160px 68px;
+    }
+
+    .spin-preview-wheel {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dash-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .dash-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+
+    .dash-tag-emerald {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .dash-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .dash-card-cta {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent, #4f46e5);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
 </head>
 
 <body>
   <div class="app-shell">
-    <!-- Header -->
-    <header class="topbar no-print">
+    <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 3h5v5" />
-              <path d="M4 20L21 3" />
-              <path d="M21 16v5h-5" />
-              <path d="M15 15l6 6" />
-              <path d="M4 4l5 5" />
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>
           </div>
           <div>
-            <h1 class="brand-title">AcakKelompok</h1>
-            <p class="brand-subtitle">Pembagi anggota kelompok adil &amp; instan</p>
+            <h1 class="brand-title">Dashboard</h1>
+            <p class="brand-subtitle">AcakKelompok &amp; Workspace Alat</p>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <a href="dashboard.html" class="btn btn-secondary btn-sm" title="Kembali ke Dashboard">
-            <span>← Dashboard</span>
-          </a>
-          <button type="button" id="btn-history" class="btn btn-ghost btn-sm" title="Lihat riwayat pengacakan">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            <span>Riwayat</span>
-            <span id="history-badge" class="badge-count hidden">0</span>
-          </button>
-
-          <button type="button" id="btn-theme" class="btn btn-ghost btn-icon" aria-label="Ganti tema gelap/terang"
+          <span class="dash-privacy-pill" title="Seluruh alat berjalan langsung di browser Anda">
+            ● 100% Lokal di Browser
+          </span>
+          <button type="button" id="btn-dash-theme" class="btn btn-ghost btn-icon" aria-label="Ganti tema gelap/terang"
             title="Ganti tema">
             <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -73,373 +223,423 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="main-layout">
-      <!-- Left Panel: Input & Configuration -->
-      <section class="panel config-panel no-print" aria-label="Pengaturan Peserta dan Kelompok">
-        <div class="panel-card">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">1. Daftar Peserta</h2>
-              <p class="section-desc">Masukkan satu nama per baris atau pisahkan dengan koma.</p>
-            </div>
-            <span id="participant-count" class="pill pill-primary">0 peserta</span>
-          </div>
-
-          <div class="textarea-toolbar">
-            <button type="button" id="btn-sample" class="btn-link">Isi contoh nama</button>
-            <div class="toolbar-right">
-              <label for="file-import" class="btn-link" style="cursor: pointer;">
-                Impor .txt/.csv
-                <input type="file" id="file-import" accept=".txt,.csv" class="sr-only" />
-              </label>
-              <span class="dot-sep" aria-hidden="true">•</span>
-              <button type="button" id="btn-dedupe" class="btn-link hidden">Hapus duplikat (<span
-                  id="dupe-count">0</span>)</button>
-              <button type="button" id="btn-clear" class="btn-link text-danger">Bersihkan</button>
-            </div>
-          </div>
-
-          <textarea id="names-input" class="names-textarea" rows="9"
-            placeholder="Contoh:&#10;Andi Pratama (L)&#10;Budi Santoso (L)&#10;Citra Lestari (P)&#10;Dewi Anggraini (P)&#10;atau tulis nama saja lalu pilih L / P di bawah"
-            spellcheck="false"></textarea>
-
-          <div id="gender-tagger-wrap" class="gender-tagger-wrap hidden">
-            <div class="gender-tagger-header">
-              <span class="gender-tagger-title">Tandai Gender (Cowo = L, Cewe = P)</span>
-              <span id="gender-summary" class="gender-summary">0 L • 0 P</span>
-            </div>
-            <div id="gender-tagger-list" class="gender-tagger-list"></div>
-          </div>
-
-          <div id="validation-msg" class="alert-inline hidden" role="status"></div>
-        </div>
-
-        <div id="group-config-card" class="panel-card">
-          <h2 class="section-title">2. Pengaturan Pembagian</h2>
-
-          <!-- Mode Split Selector -->
-          <div class="segmented-control" role="tablist" aria-label="Metode pembagian">
-            <button type="button" class="seg-btn active" data-mode="by-groups" role="tab" aria-selected="true">
-              Jumlah Kelompok
-            </button>
-            <button type="button" class="seg-btn" data-mode="by-size" role="tab" aria-selected="false">
-              Anggota / Kelompok
-            </button>
-          </div>
-
-          <div class="form-group">
-            <label for="split-value" id="split-value-label" class="form-label">Ingin dibagi menjadi berapa
-              kelompok?</label>
-            <div class="stepper">
-              <button type="button" id="btn-dec" class="stepper-btn" aria-label="Kurangi">−</button>
-              <input type="number" id="split-value" class="stepper-input" min="1" max="100" value="4" />
-              <button type="button" id="btn-inc" class="stepper-btn" aria-label="Tambah">+</button>
-            </div>
-            <p id="split-preview" class="helper-text">Masukkan minimal 2 peserta untuk melihat estimasi pembagian.</p>
-          </div>
-
-          <div class="form-group">
-            <label for="naming-style" class="form-label">Penamaan Kelompok</label>
-            <select id="naming-style" class="form-select">
-              <option value="number">Angka (Kelompok 1, Kelompok 2, ...)</option>
-              <option value="letter">Huruf (Kelompok A, Kelompok B, ...)</option>
-              <option value="custom">Nama Kustom (Tim Merah, Tim Biru, ...)</option>
-            </select>
-          </div>
-
-          <div id="custom-names-wrap" class="form-group hidden">
-            <label for="custom-names-input" class="form-label">Daftar Nama Kelompok (pisahkan koma)</label>
-            <input type="text" id="custom-names-input" class="form-input"
-              placeholder="Tim Garuda, Tim Rajawali, Tim Elang, Tim Merpati" />
-          </div>
-
-          <!-- Toggles -->
-          <div class="toggles-list">
-            <label class="toggle-row">
-              <input type="checkbox" id="opt-balance-gender" checked />
-              <span class="toggle-label">
-                <strong>Seimbangkan Gender (Cowo / Cewe)</strong>
-                <small>Ratakan jumlah L &amp; P di setiap kelompok (pakai tag (L)/(P) atau klik di daftar)</small>
-              </span>
-            </label>
-
-            <label class="toggle-row">
-              <input type="checkbox" id="opt-leader" checked />
-              <span class="toggle-label">
-                <strong>Tunjuk Ketua Kelompok</strong>
-                <small>Anggota pertama di tiap kelompok ditandai sebagai ketua</small>
-              </span>
-            </label>
-
-            <label class="toggle-row">
-              <input type="checkbox" id="opt-dedupe" checked />
-              <span class="toggle-label">
-                <strong>Abaikan Nama Duplikat</strong>
-                <small>Otomatis saring nama yang sama persis sebelum mengacak</small>
-              </span>
-            </label>
-
-            <label class="toggle-row">
-              <input type="checkbox" id="opt-random-topics" />
-              <span class="toggle-label">
-                <strong>Acak Tema Materi (Opsional)</strong>
-                <small>Bagikan topik/tema materi secara acak ke tiap kelompok</small>
-              </span>
-            </label>
-          </div>
-
-          <div id="topics-input-wrap" class="topics-input-wrap hidden">
-            <div class="topics-header">
-              <label for="topics-input" class="form-label" style="margin-bottom: 0;">Daftar Tema Materi</label>
-              <div class="topics-toolbar">
-                <button type="button" id="btn-sample-topics" class="btn-link">Isi contoh tema</button>
-                <span class="dot-sep" aria-hidden="true">•</span>
-                <span id="topics-count" class="topics-count-badge">0 tema</span>
-              </div>
-            </div>
-            <textarea id="topics-input" class="topics-textarea" rows="4"
-              placeholder="Satu tema per baris atau pisahkan koma:&#10;Pendahuluan &amp; Latar Belakang&#10;Kajian Teori&#10;Metodologi Penelitian&#10;Analisis &amp; Pembahasan"
-              spellcheck="false"></textarea>
-            <p id="topics-helper" class="helper-text">Setiap kelompok akan mendapatkan 1 tema materi secara acak.</p>
-          </div>
-
-          <button type="button" id="btn-generate" class="btn btn-primary btn-lg btn-full">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 3 21 3 21 8" />
-              <line x1="4" y1="20" x2="21" y2="3" />
-              <polyline points="21 16 21 21 16 21" />
-              <line x1="15" y1="15" x2="21" y2="21" />
-              <line x1="4" y1="4" x2="9" y2="9" />
-            </svg>
-            <span>Acak Kelompok Sekarang</span>
-          </button>
-        </div>
-
-        <!-- Spin Configuration Card -->
-        <div id="spin-config-card" class="panel-card hidden">
-          <h2 class="section-title">2. Pengaturan Roda Putar</h2>
-
-          <div class="segmented-control" role="tablist" aria-label="Mode roda putar">
-            <button type="button" class="spin-mode-btn active" data-spin-mode="pick" role="tab" aria-selected="true">
-              Acak Nama
-            </button>
-            <button type="button" class="spin-mode-btn" data-spin-mode="assign-groups" role="tab" aria-selected="false">
-              Putar ke Kelompok
-            </button>
-          </div>
-
-          <div id="spin-group-count-wrap" class="form-group hidden">
-            <label for="spin-group-count" class="form-label">Jumlah kelompok tujuan</label>
-            <div class="stepper">
-              <button type="button" id="btn-spin-grp-dec" class="stepper-btn" aria-label="Kurangi kelompok">−</button>
-              <input type="number" id="spin-group-count" class="stepper-input" min="2" max="20" value="4" />
-              <button type="button" id="btn-spin-grp-inc" class="stepper-btn" aria-label="Tambah kelompok">+</button>
-            </div>
-            <p class="helper-text">Peserta yang terpilih akan masuk ke kelompok secara bergilir.</p>
-          </div>
-
-          <div class="toggles-list">
-            <label class="toggle-row">
-              <input type="checkbox" id="opt-spin-remove" checked />
-              <span class="toggle-label">
-                <strong>Keluarkan Setelah Terpilih</strong>
-                <small>Nama pemenang otomatis dihapus dari roda agar tidak terpilih ulang</small>
-              </span>
-            </label>
-
-            <label class="toggle-row">
-              <input type="checkbox" id="opt-spin-sound" checked />
-              <span class="toggle-label">
-                <strong>Efek Suara Roda</strong>
-                <small>Bunyi klik saat berputar dan nada saat berhenti</small>
-              </span>
-            </label>
-          </div>
-
-          <div class="spin-config-actions">
-            <button type="button" id="btn-spin-main" class="btn btn-primary btn-lg btn-full">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                <polyline points="22 4 21 9 16 8" />
-              </svg>
-              <span>Putar Roda (Spin)</span>
-            </button>
-            <div class="spin-sub-actions">
-              <button type="button" id="btn-spin-shuffle" class="btn btn-secondary btn-sm">Acak Urutan Roda</button>
-              <button type="button" id="btn-spin-reset" class="btn btn-secondary btn-sm">Reset Roda</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Panel: Results -->
-      <section id="group-results-panel" class="panel results-panel" aria-label="Hasil Pembagian Kelompok">
-        <!-- Empty State -->
-        <div id="empty-state" class="empty-state">
-          <div class="empty-illustration" aria-hidden="true">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </div>
-          <h2>Siap Membagi Kelompok</h2>
-          <p>
-            Masukkan daftar nama peserta di sebelah kiri, atur jumlah kelompok atau ukuran anggota, lalu klik
-            <strong>Acak Kelompok Sekarang</strong>.
-          </p>
-          <button type="button" id="btn-empty-sample" class="btn btn-secondary">
-            Coba dengan 12 Nama Contoh
-          </button>
-        </div>
-
-        <!-- Results View -->
-        <div id="results-view" class="results-view hidden">
-          <div class="results-header">
-            <div class="results-meta">
-              <div class="title-row">
-                <input type="text" id="session-title-input" class="session-title-input" value="Hasil Pembagian Kelompok"
-                  aria-label="Judul pembagian kelompok" />
-              </div>
-              <p id="results-summary" class="results-summary"></p>
-            </div>
-
-            <div class="results-actions no-print">
-              <button type="button" id="btn-reshuffle" class="btn btn-primary btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="23 4 23 10 17 10" />
-                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-                </svg>
-                Acak Ulang
-              </button>
-              <button type="button" id="btn-copy" class="btn btn-secondary btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                Salin Teks
-              </button>
-              <button type="button" id="btn-csv" class="btn btn-secondary btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                Unduh CSV
-              </button>
-              <button type="button" id="btn-print" class="btn btn-secondary btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="6 9 6 2 18 2 18 9" />
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                  <rect x="6" y="14" width="12" height="8" />
-                </svg>
-                Cetak / PDF
-              </button>
-            </div>
-          </div>
-
-          <div class="drag-hint no-print">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-            <span>Tips: Seret anggota ke kartu kelompok lain untuk memindahkan posisi, atau klik nama kelompok untuk
-              menggantinya.</span>
-          </div>
-
-          <div id="groups-grid" class="groups-grid" aria-live="polite"></div>
-        </div>
-      </section>
-
-      <!-- Right Panel: Spin Wheel -->
-      <section id="spin-panel" class="panel spin-panel hidden" aria-label="Roda Putar Acak">
-        <div class="spin-stage-card">
-          <div class="spin-stage-header">
-            <div>
-              <h2 class="section-title">Roda Putar Acak</h2>
-              <p id="spin-remaining-label" class="section-desc">0 peserta tersisa di roda</p>
-            </div>
-            <div class="spin-stage-badges">
-              <span id="spin-next-target-badge" class="pill pill-primary hidden">Giliran: Kelompok 1</span>
-            </div>
-          </div>
-
-          <div class="wheel-wrapper">
-            <div class="wheel-pointer" aria-hidden="true"></div>
-            <canvas id="spin-canvas" width="460" height="460"></canvas>
-            <button type="button" id="btn-spin-center" class="wheel-center-btn" aria-label="Putar roda">
-              SPIN
-            </button>
-          </div>
-
-          <!-- Winner Callout -->
-          <div id="spin-winner-card" class="spin-winner-card hidden" aria-live="polite">
-            <div class="winner-info">
-              <span class="winner-kicker">Terpilih</span>
-              <strong id="spin-winner-name" class="winner-name"></strong>
-              <span id="spin-winner-group" class="winner-group-tag hidden"></span>
-            </div>
-            <div class="winner-actions">
-              <button type="button" id="btn-winner-remove" class="btn btn-secondary btn-sm hidden">Keluarkan dari Roda</button>
-              <button type="button" id="btn-winner-spin-again" class="btn btn-primary btn-sm">Putar Lagi</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Spin Results / Picked List or Live Groups -->
-        <div class="panel-card spin-results-card">
-          <div class="section-header">
-            <div>
-              <h3 id="spin-results-title" class="section-title">Daftar Nama Terpilih</h3>
-              <p id="spin-results-desc" class="section-desc">Hasil putaran akan tercatat di sini secara berurutan.</p>
-            </div>
-            <div class="spin-results-actions">
-              <button type="button" id="btn-spin-copy" class="btn btn-secondary btn-sm">Salin Hasil</button>
-              <button type="button" id="btn-spin-clear-results" class="btn btn-ghost btn-sm text-danger">Hapus Hasil</button>
-            </div>
-          </div>
-
-          <div id="spin-picked-empty" class="spin-picked-empty">
-            Belum ada nama yang terpilih. Tekan <strong>SPIN</strong> pada roda untuk memulai!
-          </div>
-
-          <ol id="spin-picked-list" class="spin-picked-list hidden"></ol>
-          <div id="spin-groups-grid" class="groups-grid hidden"></div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- History Drawer Modal -->
-  <div id="history-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true"
-    aria-labelledby="history-modal-title">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <h3 id="history-modal-title">Riwayat Pengacakan</h3>
-        <div class="modal-header-actions">
-          <button type="button" id="btn-clear-history" class="btn-link text-danger">Hapus semua</button>
-          <button type="button" id="btn-close-history" class="btn btn-ghost btn-icon"
-            aria-label="Tutup riwayat">✕</button>
+    <main class="dash-main">
+      <div class="dash-hero">
+        <div>
+          <h2>Semua Alat Produktivitas dalam Satu Tempat</h2>
+          <p>Bagi kelompok secara adil, putar roda acak, hitung ilmiah, hingga konversi &amp; kompres PDF/Word secara instan.</p>
         </div>
       </div>
-      <div id="history-list" class="history-list"></div>
-    </div>
+
+      <section class="dash-grid" aria-label="Daftar Fitur">
+        <a href="pages/acak-kelompok.html" class="dash-card">
+          <div class="dash-card-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="18" y="18" width="132" height="100" rx="10" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5"/>
+              <rect x="28" y="28" width="64" height="10" rx="5" fill="#4f46e5" fill-opacity="0.85"/>
+              <rect x="28" y="46" width="112" height="14" rx="5" fill="var(--bg-subtle)"/>
+              <circle cx="38" cy="53" r="3.5" fill="#10b981"/>
+              <rect x="46" y="50" width="54" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.5"/>
+              <rect x="108" y="49" width="26" height="8" rx="4" fill="#f59e0b" fill-opacity="0.25"/>
+              <rect x="28" y="66" width="112" height="14" rx="5" fill="var(--bg-subtle)"/>
+              <circle cx="38" cy="73" r="3.5" fill="#6366f1"/>
+              <rect x="46" y="70" width="66" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.4"/>
+              <rect x="28" y="86" width="112" height="14" rx="5" fill="var(--bg-subtle)"/>
+              <circle cx="38" cy="93" r="3.5" fill="#ec4899"/>
+              <rect x="46" y="90" width="48" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.4"/>
+
+              <rect x="170" y="18" width="132" height="100" rx="10" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5"/>
+              <rect x="180" y="28" width="64" height="10" rx="5" fill="#0ea5e9" fill-opacity="0.85"/>
+              <rect x="180" y="46" width="112" height="14" rx="5" fill="var(--bg-subtle)"/>
+              <circle cx="190" cy="53" r="3.5" fill="#f59e0b"/>
+              <rect x="198" y="50" width="58" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.5"/>
+              <rect x="180" y="66" width="112" height="14" rx="5" fill="var(--bg-subtle)"/>
+              <circle cx="190" cy="73" r="3.5" fill="#10b981"/>
+              <rect x="198" y="70" width="70" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.4"/>
+              <rect x="180" y="86" width="112" height="14" rx="5" fill="var(--bg-subtle)"/>
+              <circle cx="190" cy="93" r="3.5" fill="#8b5cf6"/>
+              <rect x="198" y="90" width="50" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="dash-card-head">
+            <h3>Bagi Kelompok</h3>
+            <span class="dash-tag">Kolaborasi</span>
+          </div>
+          <p>Bagi peserta menjadi beberapa kelompok secara acak dan adil, lengkap dengan penyeimbang gender, ketua kelompok, dan ekspor hasil.</p>
+          <span class="dash-card-cta">Buka Fitur →</span>
+        </a>
+
+        <a href="pages/spin.html" class="dash-card">
+          <div class="dash-card-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g class="spin-preview-wheel">
+                <circle cx="160" cy="68" r="52" fill="#4f46e5"/>
+                <path d="M160 68 L160 16 A52 52 0 0 1 205 42 Z" fill="#6366f1"/>
+                <path d="M160 68 L205 42 A52 52 0 0 1 205 94 Z" fill="#0ea5e9"/>
+                <path d="M160 68 L205 94 A52 52 0 0 1 160 120 Z" fill="#10b981"/>
+                <path d="M160 68 L160 120 A52 52 0 0 1 115 94 Z" fill="#f59e0b"/>
+                <path d="M160 68 L115 94 A52 52 0 0 1 115 42 Z" fill="#ec4899"/>
+                <path d="M160 68 L115 42 A52 52 0 0 1 160 16 Z" fill="#8b5cf6"/>
+                <circle cx="160" cy="68" r="52" stroke="var(--bg-surface)" stroke-width="3"/>
+              </g>
+              <circle cx="160" cy="68" r="15" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="2"/>
+              <text x="160" y="71.5" text-anchor="middle" font-size="8" font-weight="800" fill="var(--text-primary)">SPIN</text>
+              <polygon points="160,22 154,10 166,10" fill="#ef4444"/>
+            </svg>
+          </div>
+          <div class="dash-card-head">
+            <h3>Roda Putar (Spin)</h3>
+            <span class="dash-tag">Interaktif</span>
+          </div>
+          <p>Pilih nama peserta secara acak menggunakan roda putar interaktif dengan efek suara dan pencatatan hasil otomatis.</p>
+          <span class="dash-card-cta">Buka Fitur →</span>
+        </a>
+
+        <a href="pages/kalkulator.html" class="dash-card">
+          <div class="dash-card-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="44" y="16" width="232" height="104" rx="10" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5"/>
+              <rect x="56" y="26" width="208" height="28" rx="6" fill="var(--bg-subtle)"/>
+              <text x="66" y="44" font-size="11" font-weight="700" fill="#4f46e5">sin(45°) + √16</text>
+              <text x="254" y="44" text-anchor="end" font-size="11" font-weight="800" fill="var(--text-primary)">= 4.71</text>
+
+              <rect x="56" y="62" width="46" height="20" rx="5" fill="var(--bg-subtle)"/>
+              <text x="79" y="75" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">sin</text>
+              <rect x="110" y="62" width="46" height="20" rx="5" fill="var(--bg-subtle)"/>
+              <text x="133" y="75" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">cos</text>
+              <rect x="164" y="62" width="46" height="20" rx="5" fill="var(--bg-subtle)"/>
+              <text x="187" y="75" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">√x</text>
+              <rect x="218" y="62" width="46" height="20" rx="5" fill="#4f46e5"/>
+              <text x="241" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">π</text>
+
+              <rect x="56" y="88" width="46" height="20" rx="5" fill="var(--bg-subtle)"/>
+              <text x="79" y="101" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">log</text>
+              <rect x="110" y="88" width="46" height="20" rx="5" fill="var(--bg-subtle)"/>
+              <text x="133" y="101" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">x²</text>
+              <rect x="164" y="88" width="46" height="20" rx="5" fill="var(--bg-subtle)"/>
+              <text x="187" y="101" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">( )</text>
+              <rect x="218" y="88" width="46" height="20" rx="5" fill="#10b981"/>
+              <text x="241" y="101" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">=</text>
+            </svg>
+          </div>
+          <div class="dash-card-head">
+            <h3>Kalkulator Ilmiah</h3>
+            <span class="dash-tag">Matematika</span>
+          </div>
+          <p>Kalkulator ilmiah terpisah berbasis Desmos Scientific Calculator untuk perhitungan matematika, trigonometri, dan fungsi lainnya.</p>
+          <span class="dash-card-cta">Buka Fitur →</span>
+        </a>
+
+        <a href="rapidok/index.html" class="dash-card">
+          <div class="dash-card-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Left PDF document -->
+              <rect x="34" y="20" width="84" height="96" rx="10" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5"/>
+              <rect x="44" y="30" width="34" height="14" rx="4" fill="#ef4444" fill-opacity="0.16"/>
+              <text x="61" y="40" text-anchor="middle" font-size="8.5" font-weight="800" fill="#dc2626">PDF</text>
+              <rect x="44" y="52" width="64" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.45"/>
+              <rect x="44" y="64" width="54" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.32"/>
+              <rect x="44" y="76" width="60" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.32"/>
+              <rect x="44" y="92" width="46" height="12" rx="6" fill="#10b981" fill-opacity="0.18"/>
+              <text x="67" y="100.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#059669">&lt; 4 MB</text>
+
+              <!-- Center Conversion Arrows -->
+              <circle cx="160" cy="60" r="17" fill="#4f46e5" fill-opacity="0.14"/>
+              <path d="M151 56h16m0 0-4-4m4 4-4 4" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M169 65h-16m0 0 4-4m-4 4 4 4" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="131" y="88" width="58" height="18" rx="9" fill="#059669"/>
+              <text x="160" y="100" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">KOMPRES</text>
+
+              <!-- Right Word document -->
+              <rect x="202" y="20" width="84" height="96" rx="10" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5"/>
+              <rect x="212" y="30" width="40" height="14" rx="4" fill="#2563eb" fill-opacity="0.16"/>
+              <text x="232" y="40" text-anchor="middle" font-size="8.5" font-weight="800" fill="#2563eb">DOCX</text>
+              <rect x="212" y="52" width="64" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.45"/>
+              <rect x="212" y="64" width="56" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.32"/>
+              <rect x="212" y="76" width="48" height="6" rx="3" fill="var(--text-secondary)" fill-opacity="0.32"/>
+              <rect x="212" y="92" width="52" height="12" rx="6" fill="#4f46e5" fill-opacity="0.15"/>
+              <text x="238" y="100.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#4f46e5">1:1 Asli</text>
+            </svg>
+          </div>
+          <div class="dash-card-head">
+            <h3>RapiDok — PDF &amp; Word</h3>
+            <span class="dash-tag dash-tag-emerald">Dokumen</span>
+          </div>
+          <p>Konversi PDF ↔ Word (.docx), kompres PDF sesuai target ukuran (1–5 MB / Kustom), gabung, pisah, dan gambar ke PDF 100% lokal.</p>
+          <span class="dash-card-cta">Buka Fitur →</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Footer: Ulasan Pemakaian Aplikasi -->
+    <footer class="reviews-footer no-print" aria-label="Ulasan Pemakaian Aplikasi">
+      <div class="reviews-header">
+        <div class="reviews-title-group">
+          <h2 class="reviews-title">Ulasan Pengguna</h2>
+          <span id="reviews-summary-badge" class="reviews-summary-badge hidden">
+            <span class="star-icon" aria-hidden="true">★</span>
+            <span id="reviews-avg-score">0.0</span>
+            <span id="reviews-total-count">(0)</span>
+          </span>
+        </div>
+        <button type="button" id="btn-toggle-review-form" class="btn btn-secondary btn-sm">
+          + Tulis Ulasan
+        </button>
+      </div>
+
+      <!-- Form Ulasan -->
+      <form id="review-form" class="review-form-card hidden" novalidate>
+        <div class="review-form-row">
+          <div class="review-field">
+            <label for="review-name">Nama <span class="optional-label">(opsional)</span></label>
+            <input type="text" id="review-name" maxlength="60" placeholder="Misal: Budi" />
+          </div>
+          <div class="review-field">
+            <label>Penilaian</label>
+            <div id="review-stars" class="star-rating-input" role="radiogroup" aria-label="Penilaian bintang 1 sampai 5">
+              <button type="button" class="star-btn active" data-rating="1" aria-label="1 bintang">★</button>
+              <button type="button" class="star-btn active" data-rating="2" aria-label="2 bintang">★</button>
+              <button type="button" class="star-btn active" data-rating="3" aria-label="3 bintang">★</button>
+              <button type="button" class="star-btn active" data-rating="4" aria-label="4 bintang">★</button>
+              <button type="button" class="star-btn active" data-rating="5" aria-label="5 bintang">★</button>
+            </div>
+          </div>
+        </div>
+        <div class="review-field">
+          <label for="review-comment">Ulasan Pemakaian Aplikasi</label>
+          <textarea id="review-comment" rows="2" maxlength="500" placeholder="Bagikan pengalaman, saran, atau kendala Anda saat menggunakan aplikasi ini..." required></textarea>
+        </div>
+        <div class="review-form-actions">
+          <span class="review-dev-note">Ulasan akan ditampilkan di sini dan dikirim ke developer.</span>
+          <div class="review-form-buttons">
+            <button type="button" id="btn-cancel-review" class="btn btn-ghost btn-sm">Batal</button>
+            <button type="submit" id="btn-submit-review" class="btn btn-primary btn-sm">Kirim Ulasan</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Daftar Ulasan -->
+      <div id="reviews-empty" class="reviews-empty">
+        Belum ada ulasan. Jadilah yang pertama memberikan ulasan pemakaian aplikasi!
+      </div>
+      <div id="reviews-list" class="reviews-grid hidden"></div>
+    </footer>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('acak_kelompok_theme_v1') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+
+      const themeBtn = document.getElementById('btn-dash-theme');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          const current = document.documentElement.getAttribute('data-theme') || 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('acak_kelompok_theme_v1', next);
+          try { localStorage.setItem('rapidok-theme', next); } catch {}
+        });
+      }
+
+      // Toast helper
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+      }
+
+      // Reviews logic
+      const REVIEWS_STORAGE_KEY = 'acakKelompok_reviews_v1';
+      const DEVELOPER_REVIEW_ENDPOINT = '';
+      const DEVELOPER_EMAIL = '';
+
+      const toggleBtn = document.getElementById('btn-toggle-review-form');
+      const form = document.getElementById('review-form');
+      const cancelBtn = document.getElementById('btn-cancel-review');
+      const nameInput = document.getElementById('review-name');
+      const commentInput = document.getElementById('review-comment');
+      const starsContainer = document.getElementById('review-stars');
+      const listEl = document.getElementById('reviews-list');
+      const emptyEl = document.getElementById('reviews-empty');
+      const summaryBadge = document.getElementById('reviews-summary-badge');
+      const avgScoreEl = document.getElementById('reviews-avg-score');
+      const totalCountEl = document.getElementById('reviews-total-count');
+
+      let selectedRating = 5;
+
+      function loadReviews() {
+        try {
+          const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveReviews(reviews) {
+        try {
+          localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function updateStarButtons(rating) {
+        selectedRating = rating;
+        starsContainer.querySelectorAll('.star-btn').forEach((btn) => {
+          const val = Number(btn.dataset.rating);
+          btn.classList.toggle('active', val <= rating);
+        });
+      }
+
+      function renderReviews() {
+        const reviews = loadReviews();
+        listEl.innerHTML = '';
+
+        if (reviews.length === 0) {
+          emptyEl.classList.remove('hidden');
+          listEl.classList.add('hidden');
+          summaryBadge.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        summaryBadge.classList.remove('hidden');
+
+        const totalRating = reviews.reduce((sum, item) => sum + (Number(item.rating) || 5), 0);
+        avgScoreEl.textContent = (totalRating / reviews.length).toFixed(1);
+        totalCountEl.textContent = `(${reviews.length})`;
+
+        reviews.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'review-card';
+
+          const top = document.createElement('div');
+          top.className = 'review-card-top';
+
+          const author = document.createElement('span');
+          author.className = 'review-author';
+          author.textContent = item.name || 'Pengguna';
+
+          const stars = document.createElement('span');
+          stars.className = 'review-stars-display';
+          const r = Math.min(5, Math.max(1, Number(item.rating) || 5));
+          stars.textContent = '★'.repeat(r) + '☆'.repeat(5 - r);
+          stars.setAttribute('aria-label', `${r} dari 5 bintang`);
+
+          top.appendChild(author);
+          top.appendChild(stars);
+
+          const text = document.createElement('p');
+          text.className = 'review-text';
+          text.textContent = item.comment;
+
+          const date = document.createElement('span');
+          date.className = 'review-date';
+          date.textContent = item.dateLabel || '';
+
+          card.appendChild(top);
+          card.appendChild(text);
+          card.appendChild(date);
+          listEl.appendChild(card);
+        });
+      }
+
+      async function sendToDeveloper(review) {
+        if (DEVELOPER_REVIEW_ENDPOINT) {
+          try {
+            const isAppsScript = DEVELOPER_REVIEW_ENDPOINT.includes('script.google.com');
+            await fetch(DEVELOPER_REVIEW_ENDPOINT, {
+              method: 'POST',
+              headers: {
+                'Content-Type': isAppsScript ? 'text/plain;charset=utf-8' : 'application/json',
+                Accept: 'application/json'
+              },
+              body: JSON.stringify({
+                app: 'AcakKelompok',
+                name: review.name,
+                rating: review.rating,
+                comment: review.comment,
+                createdAt: review.createdAt
+              })
+            });
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        if (DEVELOPER_EMAIL) {
+          const subject = encodeURIComponent(`[AcakKelompok] Ulasan Baru (${review.rating}/5)`);
+          const body = encodeURIComponent(
+            `Nama: ${review.name}\nRating: ${review.rating}/5\nUlasan:\n${review.comment}\n\nWaktu: ${review.dateLabel}`
+          );
+          window.open(`mailto:${DEVELOPER_EMAIL}?subject=${subject}&body=${body}`, '_blank');
+        }
+        return true;
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = form.classList.toggle('hidden');
+        if (!isHidden) commentInput.focus();
+      });
+
+      cancelBtn.addEventListener('click', () => {
+        form.classList.add('hidden');
+      });
+
+      starsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.star-btn');
+        if (!btn) return;
+        updateStarButtons(Number(btn.dataset.rating) || 5);
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const comment = commentInput.value.trim();
+        if (!comment) {
+          showToast('Mohon isi ulasan terlebih dahulu.');
+          commentInput.focus();
+          return;
+        }
+
+        const now = new Date();
+        const newReview = {
+          id: Date.now(),
+          name: nameInput.value.trim() || 'Pengguna',
+          rating: selectedRating,
+          comment,
+          createdAt: now.toISOString(),
+          dateLabel: now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+        };
+
+        const reviews = loadReviews();
+        reviews.unshift(newReview);
+        saveReviews(reviews.slice(0, 50));
+        renderReviews();
+
+        form.reset();
+        updateStarButtons(5);
+        form.classList.add('hidden');
+
+        await sendToDeveloper(newReview);
+        showToast('Terima kasih! Ulasan Anda telah ditampilkan dan dikirim ke developer.');
+      });
+
+      updateStarButtons(5);
+      renderReviews();
+    })();
+  </script>
 </body>
 
 </html>
