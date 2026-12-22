@@ -1,0 +1,588 @@
+/* Shared Automotive Engineering Suite Stylesheet
+ * Reference: NeoFlow Design System (selective tokens & components only)
+ * Palette: #007BFF (Primary), #0891B2 (Secondary), #F97316 (Warning/Peak),
+ *          #0F172A (Deep Slate), #1F2937 (Surface), #6B7280 (Muted)
+ */
+
+:root {
+  --auto-accent: #007bff;
+  --auto-accent-hover: #0066d6;
+  --auto-accent-soft: rgba(0, 123, 255, 0.12);
+  --auto-accent-text: #0062cc;
+
+  --auto-secondary: #0891b2;
+  --auto-secondary-soft: rgba(8, 145, 178, 0.12);
+  --auto-secondary-text: #0e7490;
+
+  --auto-orange: #f97316;
+  --auto-orange-soft: rgba(249, 115, 22, 0.14);
+  --auto-orange-text: #c2410c;
+
+  --auto-surface: var(--bg-surface);
+  --auto-field-bg: #f8fafc;
+  --auto-border: #e2e8f0;
+  --auto-muted: #6b7280;
+  --auto-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --bg-page: #0f172a;
+  --bg-surface: #1f2937;
+  --bg-subtle: #162032;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --auto-accent: #007bff;
+  --auto-accent-hover: #3395ff;
+  --auto-accent-soft: rgba(0, 123, 255, 0.18);
+  --auto-accent-text: #60a5fa;
+
+  --auto-secondary: #0891b2;
+  --auto-secondary-soft: rgba(8, 145, 178, 0.2);
+  --auto-secondary-text: #22d3ee;
+
+  --auto-orange: #f97316;
+  --auto-orange-soft: rgba(249, 115, 22, 0.2);
+  --auto-orange-text: #fb923c;
+
+  --auto-surface: #1f2937;
+  --auto-field-bg: #111827;
+  --auto-border: rgba(255, 255, 255, 0.1);
+  --auto-muted: #9ca3af;
+}
+
+body {
+  font-family: 'Inter', var(--font-sans);
+}
+
+.auto-main {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+  flex: 1;
+}
+
+/* Sub-navigation strip between automotive tools */
+.auto-subnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--auto-border);
+}
+
+.auto-subnav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--auto-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.auto-subnav-link:hover {
+  color: var(--text-primary);
+  background: var(--auto-surface);
+}
+
+.auto-subnav-link.is-active {
+  border-color: var(--auto-accent);
+  background: var(--auto-accent);
+  color: #ffffff;
+}
+
+.auto-subnav-link:focus-visible {
+  outline: 2px solid var(--auto-accent);
+  outline-offset: 2px;
+}
+
+/* Page header (NeoFlow Typography Hierarchy) */
+.auto-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.auto-header h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.auto-header p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+/* Two-column workspace */
+.auto-workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 430px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .auto-workspace {
+    grid-template-columns: 1fr;
+  }
+  .auto-main {
+    padding: 20px 16px 40px;
+  }
+}
+
+.auto-panel {
+  background: var(--auto-surface);
+  border: 1px solid var(--auto-border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.auto-panel-title {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.auto-panel-desc {
+  margin: 0 0 18px;
+  font-size: 0.875rem;
+  color: var(--auto-muted);
+}
+
+/* Form controls */
+.auto-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auto-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auto-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 460px) {
+  .auto-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auto-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.auto-label-hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--auto-muted);
+}
+
+.auto-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.auto-input,
+.auto-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--auto-field-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auto-input-wrap .auto-input {
+  padding-right: 58px;
+}
+
+.auto-input:focus,
+.auto-select:focus {
+  outline: none;
+  border-color: var(--auto-accent);
+  box-shadow: 0 0 0 3px var(--auto-accent-soft);
+}
+
+.auto-unit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--auto-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.auto-range {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: var(--auto-accent);
+  cursor: pointer;
+}
+
+.auto-error {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* Segmented controls (NeoFlow pill style) */
+.auto-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--auto-field-bg);
+  border: 1px solid var(--auto-border);
+}
+
+.auto-seg-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--auto-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auto-seg-btn.is-active {
+  background: var(--auto-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.auto-seg-btn:focus-visible {
+  outline: 2px solid var(--auto-accent);
+  outline-offset: 1px;
+}
+
+/* Quick-select option pills (e.g. Drat Pendek / Panjang) */
+.auto-preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.auto-preset-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--auto-field-bg);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.auto-preset-btn:hover {
+  border-color: var(--auto-secondary);
+  color: var(--auto-secondary-text);
+  background: var(--auto-secondary-soft);
+}
+
+/* Buttons (NeoFlow Primary + Outline) */
+.auto-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.auto-btn-primary {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: var(--auto-accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.auto-btn-primary:hover {
+  background: var(--auto-accent-hover);
+}
+
+.auto-btn-ghost {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auto-btn-ghost:hover {
+  background: var(--bg-subtle);
+  border-color: var(--auto-muted);
+}
+
+/* Result panel */
+.auto-result-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--auto-border);
+}
+
+.auto-readout-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--auto-muted);
+  margin-bottom: 4px;
+}
+
+.auto-readout-value {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.auto-readout-unit {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--auto-muted);
+  margin-left: 6px;
+}
+
+/* NeoFlow Badges */
+.auto-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.auto-status-safe {
+  background: var(--auto-secondary-soft);
+  color: var(--auto-secondary-text);
+}
+
+.auto-status-warn {
+  background: var(--auto-orange-soft);
+  color: var(--auto-orange-text);
+}
+
+.auto-status-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.auto-status-info {
+  background: var(--auto-accent-soft);
+  color: var(--auto-accent-text);
+}
+
+.auto-interpretation {
+  margin: 14px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Breakdown metrics */
+.auto-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media (max-width: 520px) {
+  .auto-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auto-metric-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--auto-field-bg);
+  border: 1px solid var(--auto-border);
+}
+
+.auto-metric-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--auto-muted);
+  margin-bottom: 4px;
+}
+
+.auto-metric-val {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Linear progress bar (NeoFlow Task Progress style) */
+.auto-meter-wrap {
+  margin-top: 18px;
+}
+
+.auto-meter-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--auto-field-bg);
+  overflow: hidden;
+  border: 1px solid var(--auto-border);
+}
+
+.auto-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--auto-accent);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.auto-meter-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--auto-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reference table & formula */
+.auto-section-block {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--auto-border);
+}
+
+.auto-section-title {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.auto-formula-box {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--auto-field-bg);
+  border: 1px solid var(--auto-border);
+  font-family: var(--auto-mono);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.auto-table-wrap {
+  overflow-x: auto;
+}
+
+.auto-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.auto-table th,
+.auto-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--auto-border);
+}
+
+.auto-table th {
+  font-weight: 600;
+  color: var(--auto-muted);
+  font-size: 0.75rem;
+}
+
+.auto-table td {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.auto-table tr.is-highlighted td {
+  background: var(--auto-accent-soft);
+  color: var(--auto-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-meter-fill,
+  .auto-subnav-link,
+  .auto-btn-primary,
+  .auto-preset-btn {
+    transition: none;
+  }
+}

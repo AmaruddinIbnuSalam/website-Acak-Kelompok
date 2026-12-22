@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hitung Rod Ratio Stroke — Otomotif Suite</title>
+  <meta name="description"
+    content="Kalkulator Rod Ratio (Connecting Rod to Stroke Ratio) untuk menganalisis sudut stang piston, side-load silinder, dan karakter putaran mesin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../shared/otomotif.css" />
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('acak_kelompok_theme_v1') || 'light');
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true" style="background: var(--auto-accent);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.5" />
+              <circle cx="12" cy="18" r="3.5" />
+              <path d="M10.5 7.2L9.5 15" />
+              <path d="M13.5 7.2L14.5 15" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Rod Ratio Stroke</h1>
+            <p class="brand-subtitle">Otomotif Suite — Rasio Stang Piston &amp; Stroke</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="../../dashboard.html?tab=otomotif" class="btn btn-secondary btn-sm">← Kembali ke Dashboard</a>
+          <button type="button" id="btn-theme-toggle" class="btn btn-ghost btn-icon"
+            aria-label="Ganti tema gelap/terang" title="Ganti tema">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="auto-main">
+      <nav class="auto-subnav" aria-label="Navigasi Kalkulator Otomotif">
+        <a href="../kompresi-motor/index.html" class="auto-subnav-link">Kompresi Motor</a>
+        <a href="../cc-motor/index.html" class="auto-subnav-link">Hitung CC Motor</a>
+        <a href="../piston-speed/index.html" class="auto-subnav-link">Piston Speed</a>
+        <a href="../rod-ratio/index.html" class="auto-subnav-link is-active" aria-current="page">Rod Ratio Stroke</a>
+      </nav>
+
+      <div class="auto-header">
+        <div>
+          <h2>Kalkulator Rod Ratio Stroke</h2>
+          <p>Hitung perbandingan panjang stang piston (connecting rod) terhadap langkah (stroke) untuk mengetahui sudut kemiringan stang, side-load silinder, dan karakter RPM.</p>
+        </div>
+      </div>
+
+      <div class="auto-workspace">
+        <section class="auto-panel" aria-label="Parameter Rod Ratio">
+          <h3 class="auto-panel-title">Dimensi Stang &amp; Langkah</h3>
+          <p class="auto-panel-desc">Ukur panjang stang dari titik tengah lubang pen piston ke titik tengah big end (center-to-center).</p>
+
+          <form id="rod-form" class="auto-form-stack" novalidate>
+            <div class="auto-field">
+              <label class="auto-label" for="input-rod">
+                <span>Panjang Stang Piston (L)</span>
+                <span class="auto-label-hint">Center-to-center</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-rod" class="auto-input" step="0.1" min="20" max="400" placeholder="Misal: 100" required />
+                <span class="auto-unit">mm</span>
+              </div>
+            </div>
+
+            <div class="auto-field">
+              <label class="auto-label" for="input-stroke">
+                <span>Langkah Piston / Stroke (S)</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-stroke" class="auto-input" step="0.1" min="10" max="200" placeholder="Misal: 58.7" required />
+                <span class="auto-unit">mm</span>
+              </div>
+            </div>
+
+            <p id="form-error" class="auto-error hidden" role="alert"></p>
+
+            <div class="auto-actions">
+              <button type="button" id="btn-reset" class="auto-btn-ghost">Reset</button>
+              <button type="submit" class="auto-btn-primary">Hitung Rod Ratio</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="auto-panel" aria-label="Hasil Perhitungan Rod Ratio" aria-live="polite">
+          <div class="auto-result-hero">
+            <div>
+              <div class="auto-readout-label">Rod / Stroke Ratio</div>
+              <div class="auto-readout-value">
+                <span id="out-ratio">—</span><span class="auto-readout-unit">: 1</span>
+              </div>
+            </div>
+            <span id="out-char-badge" class="auto-status-badge auto-status-info">Menunggu Input</span>
+          </div>
+
+          <p id="out-interpretation" class="auto-interpretation"></p>
+
+          <div class="auto-meter-wrap" aria-hidden="true">
+            <div class="auto-meter-track">
+              <div id="out-meter-fill" class="auto-meter-fill" style="width: 0%;"></div>
+            </div>
+            <div class="auto-meter-scale">
+              <span>1.30 (Side-load tinggi)</span>
+              <span>1.65 (Ideal)</span>
+              <span>2.10+ (High RPM)</span>
+            </div>
+          </div>
+
+          <div class="auto-metrics-grid">
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Sudut Maksimum Stang</div>
+              <div class="auto-metric-val" id="out-angle">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Rasio L / r (Crank Radius)</div>
+              <div class="auto-metric-val" id="out-lr">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Radius Kruk As (r = S / 2)</div>
+              <div class="auto-metric-val" id="out-radius">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Dampak Side-Load Silinder</div>
+              <div class="auto-metric-val" id="out-sideload">—</div>
+            </div>
+          </div>
+
+          <div class="auto-section-block">
+            <h4 class="auto-section-title">Rumus Perhitungan</h4>
+            <div class="auto-formula-box">Rod Ratio = L / S &nbsp;|&nbsp; Sudut Maksimum = arcsin(S / (2 × L))</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
+

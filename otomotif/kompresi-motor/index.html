@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hitung Kompresi Motor — Otomotif Suite</title>
+  <meta name="description"
+    content="Kalkulator Rasio Kompresi Statis (Compression Ratio) mesin motor berdasarkan bore, stroke, volume buret ruang bakar, dan rekomendasi oktan BBM." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../shared/otomotif.css" />
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('acak_kelompok_theme_v1') || 'light');
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true" style="background: var(--auto-accent);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 4h10v6H7z" />
+              <path d="M9 10v4a3 3 0 0 0 6 0v-4" />
+              <path d="M12 17v4" />
+              <path d="M8 21h8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Kompresi Motor</h1>
+            <p class="brand-subtitle">Otomotif Suite — Rasio Kompresi Statis</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="../../dashboard.html?tab=otomotif" class="btn btn-secondary btn-sm">← Kembali ke Dashboard</a>
+          <button type="button" id="btn-theme-toggle" class="btn btn-ghost btn-icon"
+            aria-label="Ganti tema gelap/terang" title="Ganti tema">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="auto-main">
+      <nav class="auto-subnav" aria-label="Navigasi Kalkulator Otomotif">
+        <a href="../kompresi-motor/index.html" class="auto-subnav-link is-active" aria-current="page">Kompresi Motor</a>
+        <a href="../cc-motor/index.html" class="auto-subnav-link">Hitung CC Motor</a>
+        <a href="../piston-speed/index.html" class="auto-subnav-link">Piston Speed</a>
+        <a href="../rod-ratio/index.html" class="auto-subnav-link">Rod Ratio Stroke</a>
+      </nav>
+
+      <div class="auto-header">
+        <div>
+          <h2>Kalkulator Rasio Kompresi Motor</h2>
+          <p>Hitung rasio kompresi statis (CR) dari volume langkah silinder dan volume buret ruang bakar untuk menentukan kebutuhan oktan BBM.</p>
+        </div>
+      </div>
+
+      <div class="auto-workspace">
+        <section class="auto-panel" aria-label="Parameter Kompresi">
+          <h3 class="auto-panel-title">Parameter Mesin</h3>
+          <p class="auto-panel-desc">Pilih metode input volume silinder, lalu masukkan hasil buret ruang bakar.</p>
+
+          <form id="compression-form" class="auto-form-stack" novalidate>
+            <div class="auto-field">
+              <span class="auto-label">Metode Input Silinder</span>
+              <div class="auto-segmented" role="group" aria-label="Metode input silinder">
+                <button type="button" class="auto-seg-btn is-active" data-mode="bore-stroke">Bore × Stroke</button>
+                <button type="button" class="auto-seg-btn" data-mode="direct-cc">Langsung (cc)</button>
+              </div>
+            </div>
+
+            <div id="group-bore-stroke" class="auto-field-row">
+              <div class="auto-field">
+                <label class="auto-label" for="input-bore">
+                  <span>Bore (Piston)</span>
+                </label>
+                <div class="auto-input-wrap">
+                  <input type="number" id="input-bore" class="auto-input" step="0.1" min="1" max="200" placeholder="Misal: 58" required />
+                  <span class="auto-unit">mm</span>
+                </div>
+              </div>
+
+              <div class="auto-field">
+                <label class="auto-label" for="input-stroke">
+                  <span>Stroke (Langkah)</span>
+                </label>
+                <div class="auto-input-wrap">
+                  <input type="number" id="input-stroke" class="auto-input" step="0.1" min="1" max="200" placeholder="Misal: 58.7" required />
+                  <span class="auto-unit">mm</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="group-direct-cc" class="auto-field hidden">
+              <label class="auto-label" for="input-cylinder-cc">
+                <span>Volume Langkah (Vs)</span>
+                <span class="auto-label-hint">1 Silinder</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-cylinder-cc" class="auto-input" step="0.1" min="1" max="2000" placeholder="Misal: 155.1" />
+                <span class="auto-unit">cc</span>
+              </div>
+            </div>
+
+            <div class="auto-field">
+              <label class="auto-label" for="input-buret">
+                <span>Volume Ruang Bakar (Buret)</span>
+                <span class="auto-label-hint">Saat TMA</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-buret" class="auto-input" step="0.1" min="0.5" max="500" placeholder="Misal: 15.2" required />
+                <span class="auto-unit">cc</span>
+              </div>
+            </div>
+
+            <div class="auto-field">
+              <label class="auto-label" for="input-sparkplug">
+                <span>Volume Drat Busi</span>
+                <span class="auto-label-hint">Dikurangi dari buret (opsional)</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-sparkplug" class="auto-input" step="0.1" min="0" max="20" placeholder="0.6 (pendek) / 0.8 (panjang)" />
+                <span class="auto-unit">cc</span>
+              </div>
+              <div class="auto-preset-list" role="group" aria-label="Pilihan cepat volume drat busi">
+                <button type="button" class="auto-preset-btn sparkplug-opt" data-cc="0.6">Drat Pendek (0.6 cc)</button>
+                <button type="button" class="auto-preset-btn sparkplug-opt" data-cc="0.8">Drat Panjang (0.8 cc)</button>
+              </div>
+            </div>
+
+            <p id="form-error" class="auto-error hidden" role="alert"></p>
+
+            <div class="auto-actions">
+              <button type="button" id="btn-reset" class="auto-btn-ghost">Reset</button>
+              <button type="submit" class="auto-btn-primary">Hitung Kompresi</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="auto-panel" aria-label="Hasil Perhitungan Kompresi" aria-live="polite">
+          <div class="auto-result-hero">
+            <div>
+              <div class="auto-readout-label">Rasio Kompresi Statis (CR)</div>
+              <div class="auto-readout-value">
+                <span id="out-cr">—</span><span class="auto-readout-unit">: 1</span>
+              </div>
+            </div>
+            <span id="out-fuel-badge" class="auto-status-badge auto-status-info">Menunggu Input</span>
+          </div>
+
+          <p id="out-interpretation" class="auto-interpretation"></p>
+
+          <div class="auto-meter-wrap" aria-hidden="true">
+            <div class="auto-meter-track">
+              <div id="out-meter-fill" class="auto-meter-fill" style="width: 0%;"></div>
+            </div>
+            <div class="auto-meter-scale">
+              <span>8.0 : 1</span>
+              <span>10.5 : 1</span>
+              <span>12.5 : 1</span>
+              <span>14.5 : 1</span>
+            </div>
+          </div>
+
+          <div class="auto-metrics-grid">
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Volume Langkah (Vs)</div>
+              <div class="auto-metric-val" id="out-vs">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Volume Ruang Bakar Total (Vc)</div>
+              <div class="auto-metric-val" id="out-vc">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Volume Total (Vs + Vc)</div>
+              <div class="auto-metric-val" id="out-vtotal">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Rekomendasi Oktan Minimal</div>
+              <div class="auto-metric-val" id="out-ron">—</div>
+            </div>
+          </div>
+
+          <div class="auto-section-block">
+            <h4 class="auto-section-title">Rumus Perhitungan</h4>
+            <div class="auto-formula-box">CR = (Vs + Vc) / Vc &nbsp;|&nbsp; Vc = Buret − Drat Busi</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
+
