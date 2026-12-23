@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hitung Kompresi Dinamis — Otomotif Suite</title>
+  <meta name="description"
+    content="Kalkulator Rasio Kompresi Dinamis (Dynamic Compression Ratio) motor berdasarkan bore, stroke, panjang stang piston, sudut IVC noken as, dan volume buret." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../shared/otomotif.css" />
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('acak_kelompok_theme_v1') || 'dark');
+  </script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="pill-nav-wrap">
+      <div class="pill-nav">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true" style="background: var(--auto-accent); color: var(--auto-accent-on);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 12l4 -4" />
+              <path d="M8 17h8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Kompresi Dinamis</h1>
+            <p class="brand-subtitle">Otomotif Suite</p>
+          </div>
+        </div>
+
+        <nav class="pill-nav-links" aria-label="Navigasi Kalkulator Otomotif">
+          <a href="../index.html" class="pill-nav-link">Dashboard</a>
+          <a href="../kompresi-motor/index.html" class="pill-nav-link">Kompresi</a>
+          <a href="../kompresi-dinamis/index.html" class="pill-nav-link is-active" aria-current="page">Dinamis</a>
+          <a href="../cc-motor/index.html" class="pill-nav-link">CC Motor</a>
+          <a href="../piston-speed/index.html" class="pill-nav-link">Piston</a>
+          <a href="../rod-ratio/index.html" class="pill-nav-link">Rod Ratio</a>
+          <a href="../klep-karbu/index.html" class="pill-nav-link">Klep &amp; Head</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-theme-toggle" class="btn btn-ghost btn-icon"
+            aria-label="Ganti tema gelap/terang" title="Ganti tema">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="auto-main">
+      <div class="auto-header">
+        <div>
+          <h2>Kalkulator Kompresi Dinamis (DCR)</h2>
+          <p>Hitung rasio kompresi efektif saat klep masuk menutup (IVC ABDC) untuk mengevaluasi kecocokan durasi noken as dan risiko detonasi.</p>
+        </div>
+      </div>
+
+      <div class="auto-workspace">
+        <section class="auto-panel" aria-label="Parameter Kompresi Dinamis">
+          <h3 class="auto-panel-title">Parameter Mesin &amp; Noken As</h3>
+          <p class="auto-panel-desc">Masukkan dimensi silinder, panjang stang piston, sudut tutup klep masuk, dan buret ruang bakar.</p>
+
+          <form id="dcr-form" class="auto-form-stack" novalidate>
+            <div class="auto-field-row">
+              <div class="auto-field">
+                <label class="auto-label" for="input-bore">
+                  <span>Bore (Piston)</span>
+                </label>
+                <div class="auto-input-wrap">
+                  <input type="number" id="input-bore" class="auto-input" step="0.1" min="1" max="200" placeholder="Misal: 63" required />
+                  <span class="auto-unit">mm</span>
+                </div>
+              </div>
+
+              <div class="auto-field">
+                <label class="auto-label" for="input-stroke">
+                  <span>Stroke (Langkah)</span>
+                </label>
+                <div class="auto-input-wrap">
+                  <input type="number" id="input-stroke" class="auto-input" step="0.1" min="1" max="200" placeholder="Misal: 58.7" required />
+                  <span class="auto-unit">mm</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="auto-field-row">
+              <div class="auto-field">
+                <label class="auto-label" for="input-rod">
+                  <span>Panjang Stang (L)</span>
+                </label>
+                <div class="auto-input-wrap">
+                  <input type="number" id="input-rod" class="auto-input" step="0.1" min="20" max="400" placeholder="Misal: 100" required />
+                  <span class="auto-unit">mm</span>
+                </div>
+              </div>
+
+              <div class="auto-field">
+                <label class="auto-label" for="input-ivc">
+                  <span>In Close</span>
+                </label>
+                <div class="auto-input-wrap">
+                  <input type="number" id="input-ivc" class="auto-input" step="0.5" min="1" max="120" placeholder="Misal: 52" required />
+                  <span class="auto-unit">°</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="auto-field">
+              <label class="auto-label" for="input-buret">
+                <span>Volume Ruang Bakar (Buret)</span>
+                <span class="auto-label-hint">Saat TMA</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-buret" class="auto-input" step="0.1" min="0.5" max="500" placeholder="Misal: 16.5" required />
+                <span class="auto-unit">cc</span>
+              </div>
+            </div>
+
+            <div class="auto-field">
+              <label class="auto-label" for="input-sparkplug">
+                <span>Volume Drat Busi</span>
+                <span class="auto-label-hint">Dikurangi dari buret (opsional)</span>
+              </label>
+              <div class="auto-input-wrap">
+                <input type="number" id="input-sparkplug" class="auto-input" step="0.1" min="0" max="20" placeholder="0.6 (pendek) / 0.8 (panjang)" />
+                <span class="auto-unit">cc</span>
+              </div>
+              <div class="auto-preset-list" role="group" aria-label="Pilihan cepat volume drat busi">
+                <button type="button" class="auto-preset-btn sparkplug-opt" data-cc="0.6">Drat Pendek (0.6 cc)</button>
+                <button type="button" class="auto-preset-btn sparkplug-opt" data-cc="0.8">Drat Panjang (0.8 cc)</button>
+              </div>
+            </div>
+
+            <p id="form-error" class="auto-error hidden" role="alert"></p>
+
+            <div class="auto-actions">
+              <button type="button" id="btn-reset" class="auto-btn-ghost">Reset</button>
+              <button type="submit" class="auto-btn-primary">Hitung Kompresi Dinamis</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="auto-panel" aria-label="Hasil Perhitungan Kompresi Dinamis" aria-live="polite">
+          <div class="auto-result-hero">
+            <div>
+              <div class="auto-readout-label">Kompresi Dinamis (DCR)</div>
+              <div class="auto-readout-value">
+                <span id="out-dcr">—</span><span class="auto-readout-unit">: 1</span>
+              </div>
+            </div>
+            <span id="out-zone-badge" class="auto-status-badge auto-status-info">Menunggu Input</span>
+          </div>
+
+          <p id="out-interpretation" class="auto-interpretation"></p>
+
+          <div class="auto-meter-wrap" aria-hidden="true">
+            <div class="auto-meter-track">
+              <div id="out-meter-fill" class="auto-meter-fill" style="width: 0%;"></div>
+            </div>
+            <div class="auto-meter-scale">
+              <span>6.0 : 1</span>
+              <span>7.5 : 1 (Harian)</span>
+              <span>8.5 : 1 (Sport)</span>
+              <span>9.8+ : 1</span>
+            </div>
+          </div>
+
+          <div class="auto-metrics-grid">
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Kompresi Statis (SCR)</div>
+              <div class="auto-metric-val" id="out-scr">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Stroke Efektif (Setelah In Close)</div>
+              <div class="auto-metric-val" id="out-eff-stroke">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Volume Langkah Dinamis</div>
+              <div class="auto-metric-val" id="out-vs-dyn">—</div>
+            </div>
+            <div class="auto-metric-item">
+              <div class="auto-metric-label">Volume Ruang Bakar (Vc)</div>
+              <div class="auto-metric-val" id="out-vc">—</div>
+            </div>
+          </div>
+
+          <div class="auto-section-block">
+            <h4 class="auto-section-title">Rumus Perhitungan</h4>
+            <div class="auto-formula-box">Kompresi Dinamis = (Volume Langkah Efektif + Volume Ruang Bakar) ÷ Volume Ruang Bakar<br />Volume Langkah Efektif dihitung dari posisi piston saat klep masuk menutup setelah Titik Mati Bawah</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="mobile-bottom-bar" aria-label="Navigasi Mobile">
+      <a href="../index.html" class="mobile-tab-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="../kompresi-motor/index.html" class="mobile-tab-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 4h10v6H7z" />
+          <path d="M9 10v4a3 3 0 0 0 6 0v-4" />
+          <path d="M12 17v4" />
+        </svg>
+        <span>Kompresi</span>
+      </a>
+      <a href="../kompresi-dinamis/index.html" class="mobile-tab-item is-active" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 12l4 -4" />
+        </svg>
+        <span>Dinamis</span>
+      </a>
+      <a href="../klep-karbu/index.html" class="mobile-tab-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="12" r="4" />
+          <circle cx="16" cy="12" r="3" />
+        </svg>
+        <span>Klep &amp; Head</span>
+      </a>
+      <button type="button" id="btn-mobile-more" class="mobile-tab-item" aria-expanded="false"
+        aria-controls="mobile-sheet-backdrop">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.5" />
+          <circle cx="12" cy="12" r="1.5" />
+          <circle cx="19" cy="12" r="1.5" />
+        </svg>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+
+    <div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop hidden">
+      <div class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-sheet-title">
+        <div class="mobile-sheet-header">
+          <h3 id="mobile-sheet-title" class="mobile-sheet-title">Semua Alat Otomotif</h3>
+          <button type="button" id="btn-close-sheet" class="btn btn-ghost btn-sm">Tutup</button>
+        </div>
+        <div class="mobile-sheet-grid">
+          <a href="../kompresi-motor/index.html" class="mobile-sheet-link">Kompresi Statis</a>
+          <a href="../kompresi-dinamis/index.html" class="mobile-sheet-link is-active">Kompresi Dinamis</a>
+          <a href="../cc-motor/index.html" class="mobile-sheet-link">Hitung CC Motor</a>
+          <a href="../piston-speed/index.html" class="mobile-sheet-link">Piston Speed</a>
+          <a href="../rod-ratio/index.html" class="mobile-sheet-link">Rod Ratio Stroke</a>
+          <a href="../klep-karbu/index.html" class="mobile-sheet-link">Klep &amp; Head</a>
+          <a href="../../index.html" class="mobile-sheet-link">Ganti Workspace</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/nav.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
+

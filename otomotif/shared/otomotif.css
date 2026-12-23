@@ -1,125 +1,151 @@
 /* Shared Automotive Engineering Suite Stylesheet
- * Reference: NeoFlow Design System (selective tokens & components only)
- * Palette: #007BFF (Primary), #0891B2 (Secondary), #F97316 (Warning/Peak),
- *          #0F172A (Deep Slate), #1F2937 (Surface), #6B7280 (Muted)
+ * Direction: Deep Navy Telemetry (inspired by dark SaaS telemetry reference, anti-slop)
+ * Palette: Deep Space #040711, Panel #0B1120, Electric Blue #3B82F6, Slate #94A3B8
  */
 
 :root {
-  --auto-accent: #007bff;
-  --auto-accent-hover: #0066d6;
-  --auto-accent-soft: rgba(0, 123, 255, 0.12);
-  --auto-accent-text: #0062cc;
+  --bg-page: #f3f6fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e9eef7;
+  --border-color: #d6e0f0;
+  --border-strong: #b8c7e0;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
 
-  --auto-secondary: #0891b2;
-  --auto-secondary-soft: rgba(8, 145, 178, 0.12);
-  --auto-secondary-text: #0e7490;
+  --auto-accent: #2563eb;
+  --auto-accent-hover: #1d4ed8;
+  --auto-accent-on: #ffffff;
+  --auto-accent-soft: rgba(37, 99, 235, 0.12);
+  --auto-accent-text: #1d4ed8;
 
-  --auto-orange: #f97316;
-  --auto-orange-soft: rgba(249, 115, 22, 0.14);
-  --auto-orange-text: #c2410c;
-
-  --auto-surface: var(--bg-surface);
+  --auto-surface: #ffffff;
   --auto-field-bg: #f8fafc;
-  --auto-border: #e2e8f0;
-  --auto-muted: #6b7280;
+  --auto-border: #d6e0f0;
+  --auto-muted: #64748b;
   --auto-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-theme="dark"] {
-  --bg-page: #0f172a;
-  --bg-surface: #1f2937;
-  --bg-subtle: #162032;
-  --border-color: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --bg-page: #040711;
+  --bg-surface: #0b1120;
+  --bg-subtle: #111a2e;
+  --border-color: rgba(59, 130, 246, 0.18);
+  --border-strong: rgba(59, 130, 246, 0.3);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
 
-  --auto-accent: #007bff;
-  --auto-accent-hover: #3395ff;
-  --auto-accent-soft: rgba(0, 123, 255, 0.18);
+  --auto-accent: #3b82f6;
+  --auto-accent-hover: #60a5fa;
+  --auto-accent-on: #ffffff;
+  --auto-accent-soft: rgba(59, 130, 246, 0.16);
   --auto-accent-text: #60a5fa;
 
-  --auto-secondary: #0891b2;
-  --auto-secondary-soft: rgba(8, 145, 178, 0.2);
-  --auto-secondary-text: #22d3ee;
-
-  --auto-orange: #f97316;
-  --auto-orange-soft: rgba(249, 115, 22, 0.2);
-  --auto-orange-text: #fb923c;
-
-  --auto-surface: #1f2937;
-  --auto-field-bg: #111827;
-  --auto-border: rgba(255, 255, 255, 0.1);
-  --auto-muted: #9ca3af;
+  --auto-surface: #0b1120;
+  --auto-field-bg: #070b16;
+  --auto-border: rgba(59, 130, 246, 0.18);
+  --auto-muted: #8b9bb4;
 }
 
 body {
   font-family: 'Inter', var(--font-sans);
+  background-color: var(--bg-page);
+  background-image: none;
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] body {
+  /* Single restrained top-center atmospheric glow matching the reference horizon */
+  background-image: radial-gradient(ellipse 75% 42% at 50% 0%, rgba(37, 99, 235, 0.18) 0%, transparent 72%);
+  background-repeat: no-repeat;
+}
+
+/* Floating pill navbar & mobile bottom bar */
+.pill-nav {
+  background: var(--bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .pill-nav {
+  background: rgba(11, 17, 32, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(59, 130, 246, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.pill-nav-link.is-active {
+  background: var(--auto-accent);
+  color: var(--auto-accent-on);
+  font-weight: 600;
+}
+
+.pill-nav-link:focus-visible {
+  outline: 2px solid var(--auto-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-bar {
+    background: var(--bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16);
+  }
+
+  [data-theme="dark"] .mobile-bottom-bar {
+    background: rgba(11, 17, 32, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-color: rgba(59, 130, 246, 0.25);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .mobile-sheet {
+    background: var(--bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--border-strong);
+  }
+
+  .mobile-tab-item.is-active {
+    color: var(--auto-accent-text);
+    background: var(--auto-accent-soft);
+  }
+
+  .mobile-sheet-link.is-active {
+    border-color: var(--auto-accent);
+    background: var(--auto-accent-soft);
+    color: var(--auto-accent-text);
+  }
 }
 
 .auto-main {
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  padding: 24px 24px 56px;
   flex: 1;
 }
 
-/* Sub-navigation strip between automotive tools */
-.auto-subnav {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--auto-border);
-}
-
-.auto-subnav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 7px 14px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--auto-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.auto-subnav-link:hover {
-  color: var(--text-primary);
-  background: var(--auto-surface);
-}
-
-.auto-subnav-link.is-active {
-  border-color: var(--auto-accent);
-  background: var(--auto-accent);
-  color: #ffffff;
-}
-
-.auto-subnav-link:focus-visible {
-  outline: 2px solid var(--auto-accent);
-  outline-offset: 2px;
-}
-
-/* Page header (NeoFlow Typography Hierarchy) */
+/* Page header */
 .auto-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .auto-header h2 {
   margin: 0 0 6px;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-size: clamp(1.55rem, 2.6vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--text-primary);
@@ -127,7 +153,7 @@ body {
 
 .auto-header p {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 400;
   color: var(--text-secondary);
   max-width: 62ch;
@@ -153,21 +179,20 @@ body {
 .auto-panel {
   background: var(--auto-surface);
   border: 1px solid var(--auto-border);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
+  border-radius: 14px;
+  padding: 22px;
 }
 
 .auto-panel-title {
   margin: 0 0 4px;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
 .auto-panel-desc {
   margin: 0 0 18px;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--auto-muted);
 }
 
@@ -201,7 +226,7 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -223,7 +248,7 @@ body {
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--auto-field-bg);
   color: var(--text-primary);
@@ -271,13 +296,13 @@ body {
   color: var(--danger);
 }
 
-/* Segmented controls (NeoFlow pill style) */
+/* Segmented controls */
 .auto-segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--auto-field-bg);
   border: 1px solid var(--auto-border);
 }
@@ -286,7 +311,7 @@ body {
   min-height: 36px;
   padding: 6px 10px;
   border: none;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--auto-muted);
   font-family: inherit;
@@ -297,9 +322,8 @@ body {
 }
 
 .auto-seg-btn.is-active {
-  background: var(--auto-surface);
+  background: var(--bg-subtle);
   color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
 }
 
 .auto-seg-btn:focus-visible {
@@ -307,7 +331,7 @@ body {
   outline-offset: 1px;
 }
 
-/* Quick-select option pills (e.g. Drat Pendek / Panjang) */
+/* Quick-select option pills */
 .auto-preset-list {
   display: flex;
   flex-wrap: wrap;
@@ -330,12 +354,12 @@ body {
 }
 
 .auto-preset-btn:hover {
-  border-color: var(--auto-secondary);
-  color: var(--auto-secondary-text);
-  background: var(--auto-secondary-soft);
+  border-color: var(--auto-accent);
+  color: var(--auto-accent-text);
+  background: var(--auto-accent-soft);
 }
 
-/* Buttons (NeoFlow Primary + Outline) */
+/* Buttons */
 .auto-actions {
   display: flex;
   align-items: center;
@@ -347,10 +371,10 @@ body {
 .auto-btn-primary {
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: none;
   background: var(--auto-accent);
-  color: #ffffff;
+  color: var(--auto-accent-on);
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;
@@ -365,7 +389,7 @@ body {
 .auto-btn-ghost {
   min-height: 44px;
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: transparent;
   color: var(--text-primary);
@@ -378,7 +402,6 @@ body {
 
 .auto-btn-ghost:hover {
   background: var(--bg-subtle);
-  border-color: var(--auto-muted);
 }
 
 /* Result panel */
@@ -400,7 +423,7 @@ body {
 }
 
 .auto-readout-value {
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(2.1rem, 4vw, 2.85rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -415,30 +438,42 @@ body {
   margin-left: 6px;
 }
 
-/* NeoFlow Badges */
+/* Status badges */
 .auto-status-badge {
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .auto-status-safe {
-  background: var(--auto-secondary-soft);
-  color: var(--auto-secondary-text);
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+[data-theme="dark"] .auto-status-safe {
+  color: #34d399;
 }
 
 .auto-status-warn {
-  background: var(--auto-orange-soft);
-  color: var(--auto-orange-text);
+  background: rgba(249, 115, 22, 0.16);
+  color: #ea580c;
+}
+
+[data-theme="dark"] .auto-status-warn {
+  color: #fb923c;
 }
 
 .auto-status-danger {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: rgba(239, 68, 68, 0.16);
+  color: #dc2626;
+}
+
+[data-theme="dark"] .auto-status-danger {
+  color: #f87171;
 }
 
 .auto-status-info {
@@ -457,7 +492,7 @@ body {
 .auto-metrics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   margin-top: 18px;
 }
 
@@ -469,9 +504,8 @@ body {
 
 .auto-metric-item {
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--auto-field-bg);
-  border: 1px solid var(--auto-border);
 }
 
 .auto-metric-label {
@@ -488,7 +522,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Linear progress bar (NeoFlow Task Progress style) */
+/* Telemetry meter */
 .auto-meter-wrap {
   margin-top: 18px;
 }
@@ -499,7 +533,6 @@ body {
   border-radius: 999px;
   background: var(--auto-field-bg);
   overflow: hidden;
-  border: 1px solid var(--auto-border);
 }
 
 .auto-meter-fill {
@@ -535,11 +568,11 @@ body {
 
 .auto-formula-box {
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--auto-field-bg);
-  border: 1px solid var(--auto-border);
   font-family: var(--auto-mono);
   font-size: 0.82rem;
+  line-height: 1.6;
   color: var(--text-primary);
   overflow-x: auto;
 }
@@ -580,7 +613,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .auto-meter-fill,
-  .auto-subnav-link,
   .auto-btn-primary,
   .auto-preset-btn {
     transition: none;

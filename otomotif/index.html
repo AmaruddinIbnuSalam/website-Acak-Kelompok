@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Otomotif Suite — Dashboard Kalkulator Mesin Motor</title>
+  <meta name="description"
+    content="Dashboard kalkulator teknik otomotif motor: Kompresi Statis, Kompresi Dinamis, Hitung CC, Piston Speed, Rod Ratio Stroke, dan Klep &amp; Head Bore Up." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+  <link rel="stylesheet" href="shared/otomotif.css" />
+  <script>
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('acak_kelompok_theme_v1') || 'dark');
+  </script>
+  <style>
+    .auto-dash-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .auto-dash-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .auto-dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .auto-dash-card {
+      background: var(--auto-surface);
+      border: 1px solid var(--auto-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auto-dash-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--auto-accent);
+      box-shadow: 0 14px 30px -12px rgba(59, 130, 246, 0.28);
+    }
+
+    .auto-dash-card:focus-visible {
+      outline: 2px solid var(--auto-accent);
+      outline-offset: 2px;
+    }
+
+    .auto-dash-preview {
+      width: 100%;
+      height: 152px;
+      border-radius: 12px;
+      background: var(--auto-field-bg);
+      border: 1px solid var(--auto-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .auto-dash-preview svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .auto-dash-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .auto-dash-card h3 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .auto-dash-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--auto-accent-soft);
+      color: var(--auto-accent-text);
+      white-space: nowrap;
+    }
+
+    .auto-dash-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .auto-dash-cta {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--auto-accent-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="pill-nav-wrap">
+      <div class="pill-nav">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true" style="background: var(--auto-accent); color: var(--auto-accent-on);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 12l4 -4" />
+              <path d="M8 17h8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Otomotif Suite</h1>
+            <p class="brand-subtitle">Kalkulator Mesin Motor</p>
+          </div>
+        </div>
+
+        <nav class="pill-nav-links" aria-label="Navigasi Kalkulator Otomotif">
+          <a href="index.html" class="pill-nav-link is-active" aria-current="page">Dashboard</a>
+          <a href="kompresi-motor/index.html" class="pill-nav-link">Kompresi</a>
+          <a href="kompresi-dinamis/index.html" class="pill-nav-link">Dinamis</a>
+          <a href="cc-motor/index.html" class="pill-nav-link">CC Motor</a>
+          <a href="piston-speed/index.html" class="pill-nav-link">Piston</a>
+          <a href="rod-ratio/index.html" class="pill-nav-link">Rod Ratio</a>
+          <a href="klep-karbu/index.html" class="pill-nav-link">Klep &amp; Head</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <a href="../index.html" class="btn btn-secondary btn-sm" title="Kembali ke pilihan workspace">Workspace</a>
+          <button type="button" id="btn-theme-toggle" class="btn btn-ghost btn-icon"
+            aria-label="Ganti tema gelap/terang" title="Ganti tema">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="auto-main">
+      <div class="auto-header">
+        <div>
+          <h2>Kalkulator Teknik Otomotif Motor</h2>
+          <p>Hitung kompresi statis &amp; dinamis, kapasitas cc, piston speed, rod ratio stroke, serta klep &amp; head bore up secara presisi.</p>
+        </div>
+      </div>
+
+      <section class="auto-dash-grid" aria-label="Daftar Kalkulator Otomotif">
+        <!-- 1. Kompresi Motor: Luminous Compression Pressure Area Curve -->
+        <a href="kompresi-motor/index.html" class="auto-dash-card">
+          <div class="auto-dash-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="crAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <line x1="24" y1="126" x2="296" y2="126" stroke="var(--border-color)" stroke-width="1" />
+              <line x1="24" y1="90" x2="296" y2="90" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="3 4" />
+              <line x1="24" y1="54" x2="296" y2="54" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="3 4" />
+              <path d="M24 124 C74 122, 108 110, 146 68 C168 44, 184 34, 198 34 C218 34, 248 92, 296 122 L296 126 L24 126 Z" fill="url(#crAreaGrad)" />
+              <path d="M24 124 C74 122, 108 110, 146 68 C168 44, 184 34, 198 34 C218 34, 248 92, 296 122" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="198" cy="34" r="5" fill="#3b82f6" stroke="#ffffff" stroke-width="2" />
+              <rect x="24" y="18" width="96" height="24" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="34" y="34" font-size="10" font-weight="700" fill="#60a5fa">CR 11.2 : 1</text>
+            </svg>
+          </div>
+          <div class="auto-dash-head">
+            <h3>Hitung Kompresi Motor</h3>
+            <span class="auto-dash-tag">Ruang Bakar</span>
+          </div>
+          <p>Hitung rasio kompresi statis dari bore, stroke, volume buret, dan drat busi lengkap dengan rekomendasi oktan BBM.</p>
+          <span class="auto-dash-cta">Buka Kalkulator →</span>
+        </a>
+
+        <!-- 2. Kompresi Dinamis: Segmented Cam Timing & In Close Arc -->
+        <a href="kompresi-dinamis/index.html" class="auto-dash-card">
+          <div class="auto-dash-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="160" cy="78" r="50" stroke="var(--border-strong)" stroke-width="10" stroke-dasharray="18 5" />
+              <path d="M160 28 A50 50 0 1 1 116 102" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" />
+              <line x1="160" y1="78" x2="122" y2="98" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="160" cy="78" r="6" fill="#3b82f6" />
+              <rect x="22" y="18" width="92" height="24" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="32" y="34" font-size="10" font-weight="700" fill="#60a5fa">DCR 8.15 : 1</text>
+              <rect x="218" y="110" width="80" height="22" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="258" y="125" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">In Close 52°</text>
+            </svg>
+          </div>
+          <div class="auto-dash-head">
+            <h3>Hitung Kompresi Dinamis</h3>
+            <span class="auto-dash-tag">Noken &amp; In Close</span>
+          </div>
+          <p>Hitung kompresi dinamis efektif berdasarkan sudut In Close noken as, panjang stang piston, dan volume buret.</p>
+          <span class="auto-dash-cta">Buka Kalkulator →</span>
+        </a>
+
+        <!-- 3. CC Motor: Luminous Vertical Displacement Bar Chart -->
+        <a href="cc-motor/index.html" class="auto-dash-card">
+          <div class="auto-dash-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ccBarGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.35" />
+                </linearGradient>
+              </defs>
+              <rect x="64" y="84" width="24" height="44" rx="5" fill="#1e3a8a" fill-opacity="0.65" />
+              <rect x="102" y="64" width="24" height="64" rx="5" fill="#2563eb" fill-opacity="0.7" />
+              <rect x="140" y="34" width="24" height="94" rx="5" fill="url(#ccBarGrad)" />
+              <circle cx="152" cy="34" r="4" fill="#ffffff" />
+              <rect x="178" y="54" width="24" height="74" rx="5" fill="#2563eb" fill-opacity="0.7" />
+              <rect x="216" y="76" width="24" height="52" rx="5" fill="#1e3a8a" fill-opacity="0.65" />
+              <rect x="24" y="18" width="90" height="24" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="34" y="34" font-size="10" font-weight="700" fill="#60a5fa">155.1 cc</text>
+            </svg>
+          </div>
+          <div class="auto-dash-head">
+            <h3>Menghitung CC Motor</h3>
+            <span class="auto-dash-tag">Kubikasi</span>
+          </div>
+          <p>Hitung kapasitas silinder mesin (cc &amp; liter) berdasarkan bore, stroke, dan jumlah silinder beserta karakter mesin.</p>
+          <span class="auto-dash-cta">Buka Kalkulator →</span>
+        </a>
+
+        <!-- 4. Piston Speed: Segmented Semi-Circle Performance Gauge (Reference Style) -->
+        <a href="piston-speed/index.html" class="auto-dash-card">
+          <div class="auto-dash-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M78 112 A82 82 0 0 1 242 112" stroke="var(--border-strong)" stroke-width="16" stroke-dasharray="26 6" />
+              <path d="M78 112 A82 82 0 0 1 218 54" stroke="#3b82f6" stroke-width="16" stroke-dasharray="26 6" />
+              <line x1="160" y1="112" x2="210" y2="66" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="160" cy="112" r="8" fill="#3b82f6" stroke="var(--bg-surface)" stroke-width="2" />
+              <rect x="116" y="124" width="88" height="20" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="160" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#60a5fa">18.6 m/s</text>
+            </svg>
+          </div>
+          <div class="auto-dash-head">
+            <h3>Menghitung Piston Speed</h3>
+            <span class="auto-dash-tag">Putaran RPM</span>
+          </div>
+          <p>Hitung kecepatan rata-rata piston (m/s) pada RPM tertentu untuk mengetahui batas aman harian dan zona balap.</p>
+          <span class="auto-dash-cta">Buka Kalkulator →</span>
+        </a>
+
+        <!-- 5. Rod Ratio Stroke: Crank & Conrod Kinematics Vector -->
+        <a href="rod-ratio/index.html" class="auto-dash-card">
+          <div class="auto-dash-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="160" cy="108" r="24" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="176" cy="96" r="7" fill="#3b82f6" />
+              <line x1="160" y1="108" x2="176" y2="96" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="176" y1="96" x2="160" y2="34" stroke="#93c5fd" stroke-width="4" stroke-linecap="round" />
+              <circle cx="160" cy="34" r="9" fill="var(--bg-surface)" stroke="#3b82f6" stroke-width="2.5" />
+              <rect x="24" y="18" width="90" height="24" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="34" y="34" font-size="10" font-weight="700" fill="#60a5fa">1.70 : 1</text>
+              <rect x="218" y="110" width="78" height="22" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" />
+              <text x="257" y="125" text-anchor="middle" font-size="9" font-weight="600" fill="var(--text-secondary)">17.07° Max</text>
+            </svg>
+          </div>
+          <div class="auto-dash-head">
+            <h3>Rod Ratio Stroke</h3>
+            <span class="auto-dash-tag">Stang Piston</span>
+          </div>
+          <p>Hitung rasio panjang stang piston terhadap stroke beserta sudut maksimum stang untuk mengevaluasi side-load silinder.</p>
+          <span class="auto-dash-cta">Buka Kalkulator →</span>
+        </a>
+
+        <!-- 6. Klep & Head: Symmetrical Dual Valve & Venturi Flow Visual -->
+        <a href="klep-karbu/index.html" class="auto-dash-card">
+          <div class="auto-dash-preview" aria-hidden="true">
+            <svg viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="130" cy="64" r="28" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-width="2.2" />
+              <circle cx="130" cy="64" r="10" fill="#3b82f6" fill-opacity="0.45" />
+              <circle cx="192" cy="64" r="22" fill="#60a5fa" fill-opacity="0.12" stroke="#60a5fa" stroke-width="2" />
+              <circle cx="192" cy="64" r="8" fill="#60a5fa" fill-opacity="0.4" />
+              <rect x="92" y="106" width="136" height="24" rx="12" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+              <text x="160" y="122" text-anchor="middle" font-size="9.5" font-weight="700" fill="#60a5fa">In 31 / Ex 26 • TB 32 mm</text>
+            </svg>
+          </div>
+          <div class="auto-dash-head">
+            <h3>Klep &amp; Head</h3>
+            <span class="auto-dash-tag">Harian &amp; Race</span>
+          </div>
+          <p>Hitung diameter klep in/ex ideal (2 atau 4 klep) serta ukuran karburator atau throttle body untuk bore up harian hingga race.</p>
+          <span class="auto-dash-cta">Buka Kalkulator →</span>
+        </a>
+      </section>
+    </main>
+
+    <nav class="mobile-bottom-bar" aria-label="Navigasi Mobile">
+      <a href="index.html" class="mobile-tab-item is-active" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="kompresi-motor/index.html" class="mobile-tab-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 4h10v6H7z" />
+          <path d="M9 10v4a3 3 0 0 0 6 0v-4" />
+          <path d="M12 17v4" />
+        </svg>
+        <span>Kompresi</span>
+      </a>
+      <a href="kompresi-dinamis/index.html" class="mobile-tab-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 12l4 -4" />
+        </svg>
+        <span>Dinamis</span>
+      </a>
+      <a href="klep-karbu/index.html" class="mobile-tab-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="12" r="4" />
+          <circle cx="16" cy="12" r="3" />
+        </svg>
+        <span>Klep &amp; Head</span>
+      </a>
+      <button type="button" id="btn-mobile-more" class="mobile-tab-item" aria-expanded="false"
+        aria-controls="mobile-sheet-backdrop">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.5" />
+          <circle cx="12" cy="12" r="1.5" />
+          <circle cx="19" cy="12" r="1.5" />
+        </svg>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+
+    <div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop hidden">
+      <div class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-sheet-title">
+        <div class="mobile-sheet-header">
+          <h3 id="mobile-sheet-title" class="mobile-sheet-title">Semua Alat Otomotif</h3>
+          <button type="button" id="btn-close-sheet" class="btn btn-ghost btn-sm">Tutup</button>
+        </div>
+        <div class="mobile-sheet-grid">
+          <a href="kompresi-motor/index.html" class="mobile-sheet-link">Kompresi Statis</a>
+          <a href="kompresi-dinamis/index.html" class="mobile-sheet-link">Kompresi Dinamis</a>
+          <a href="cc-motor/index.html" class="mobile-sheet-link">Hitung CC Motor</a>
+          <a href="piston-speed/index.html" class="mobile-sheet-link">Piston Speed</a>
+          <a href="rod-ratio/index.html" class="mobile-sheet-link">Rod Ratio Stroke</a>
+          <a href="klep-karbu/index.html" class="mobile-sheet-link">Klep &amp; Head</a>
+          <a href="../index.html" class="mobile-sheet-link">Ganti Workspace</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared/nav.js"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById('btn-theme-toggle');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('acak_kelompok_theme_v1', next);
+        try { localStorage.setItem('rapidok-theme', next); } catch (_) {}
+      });
+    })();
+  </script>
+</body>
+
+</html>
